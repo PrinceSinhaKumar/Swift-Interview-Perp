@@ -1,0 +1,884 @@
+
+{
+  "metadata": {
+    "total_items": 100,
+    "total_pages": 10,
+    "page_size": 10,
+    "topic": "Combine Framework",
+    "categories": [
+      "fundamentals",
+      "publishers",
+      "operators",
+      "threading",
+      "memory_management",
+      "advanced"
+    ],
+    "difficulties": [
+      "beginner",
+      "intermediate",
+      "advanced"
+    ]
+  },
+  "pages": {
+    "page_1": {
+      "page": 1,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 1,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is Combine?",
+          "answer": "Combine is Apple's reactive programming framework introduced in iOS 13. It helps developers handle asynchronous events such as API calls, notifications, timers, user interactions, and data updates in a clean and declarative way.\n\nInstead of using multiple completion handlers or delegates, Combine creates a pipeline where data flows from a Publisher to a Subscriber.\n\nExample:\nImagine you call a login API. Normally you would pass a completion closure. In Combine, the API returns a Publisher that publishes the login result whenever it becomes available.\n\nReal Project Example:\nA NetworkManager publishes the response from the server. The ViewModel subscribes to the response and updates the SwiftUI view automatically.\n\nInterview Answer:\nCombine is Apple's framework for reactive programming. It allows asynchronous values to flow through Publishers and Subscribers using operators, making code more readable, composable, and easier to maintain.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 2,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "Why was Combine introduced?",
+          "answer": "Before Combine, iOS developers used delegates, callbacks, NotificationCenter, KVO, and third-party libraries like RxSwift to manage asynchronous programming. As applications became more complex, maintaining callback-based code became difficult.\n\nCombine provides a consistent programming model for handling asynchronous events.\n\nExample:\nInstead of nesting multiple completion handlers for login, profile fetch, and settings fetch, Combine allows these operations to be chained into a single readable pipeline.\n\nReal Project Example:\nAfter login succeeds, fetch the user's profile, then fetch notifications, then update the UI—all within one Combine pipeline.\n\nInterview Answer:\nCombine was introduced to simplify asynchronous programming by replacing callback-heavy code with declarative pipelines built using Publishers, Subscribers, and Operators.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 3,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What problem does Combine solve?",
+          "answer": "Combine solves the problem of managing asynchronous events in a structured and reusable way. It removes callback nesting, simplifies data flow, and makes asynchronous code easier to read.\n\nWithout Combine, developers often write deeply nested completion handlers, leading to callback hell.\n\nExample:\nLogin → Fetch Profile → Fetch Settings → Download Image.\n\nWith Combine, each operation becomes part of a single pipeline.\n\nReal Project Example:\nA ViewModel subscribes to API responses and automatically updates the UI when new data arrives.\n\nInterview Answer:\nCombine solves callback hell by providing declarative data streams that simplify asynchronous programming while improving readability and maintainability.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 4,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is a Publisher?",
+          "answer": "A Publisher is an object that produces values over time. It can publish zero, one, or many values and then finishes or fails.\n\nThink of a Publisher as a newspaper company. Whenever new news is available, it publishes the newspaper.\n\nExample:\nA network request publishes a User object after the server responds.\n\nCode:\nJust(\"Hello\")\n\nReal Project Example:\nURLSession.DataTaskPublisher publishes API responses.\n\nInterview Answer:\nA Publisher is responsible for producing values asynchronously. Subscribers receive these values whenever the Publisher emits them.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 5,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is a Subscriber?",
+          "answer": "A Subscriber listens for values emitted by a Publisher.\n\nThink of it like a newspaper customer. Whenever a new newspaper is published, the customer receives it.\n\nExample:\nA ViewModel subscribes to a network Publisher and updates the UI after receiving user information.\n\nCode:\npublisher.sink(receiveCompletion: { _ in }, receiveValue: { value in\n    print(value)\n})\n\nInterview Answer:\nA Subscriber consumes values produced by a Publisher. It receives data, handles completion, and processes errors.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 6,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is a Subscription?",
+          "answer": "A Subscription is the connection between a Publisher and a Subscriber. It manages the flow of data and controls the lifecycle of the stream.\n\nWithout a Subscription, data cannot travel from the Publisher to the Subscriber.\n\nExample:\nWhen you call sink(), Combine creates a Subscription internally.\n\nReal Project Example:\nThe subscription remains active while downloading large files. Cancelling it immediately stops the download.\n\nInterview Answer:\nA Subscription connects a Publisher and Subscriber. It manages demand, cancellation, and the lifecycle of data delivery.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 7,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is an Operator in Combine?",
+          "answer": "Operators transform, filter, combine, or modify values emitted by Publishers.\n\nExample:\nSuppose an API returns names in lowercase. You can use map to convert them to uppercase.\n\nCode:\npublisher\n    .map { $0.uppercased() }\n\nCommon operators include map, filter, compactMap, debounce, merge, zip, flatMap, retry, and catch.\n\nInterview Answer:\nOperators are reusable functions that modify or transform data flowing through a Combine pipeline without changing the original Publisher.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 8,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is a Combine Pipeline?",
+          "answer": "A Combine Pipeline is the complete flow of data from a Publisher through one or more Operators to a Subscriber.\n\nExample:\nNetwork Request → Decode JSON → Filter Users → Sort Users → Update UI.\n\nEach stage performs one specific task, making the code modular and easy to understand.\n\nReal Project Example:\nAn API response is decoded into models, filtered to remove inactive users, sorted alphabetically, and finally displayed on screen.\n\nInterview Answer:\nA Combine Pipeline is a chain consisting of a Publisher, Operators, and a Subscriber that processes asynchronous data step by step.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 9,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is Completion in Combine?",
+          "answer": "Completion tells the Subscriber that the Publisher has finished sending values. Completion can either be successful or contain an error.\n\nThere are two possible completion states:\n1. finished\n2. failure(Error)\n\nExample:\nAfter an API successfully returns user information, the Publisher sends .finished.\nIf the request fails, it sends .failure.\n\nInterview Answer:\nCompletion indicates that a Publisher has stopped emitting values. It can either complete successfully or terminate with an error.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 10,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What does Failure mean in a Publisher?",
+          "answer": "Every Publisher declares the type of error it can emit using the Failure associated type.\n\nExample:\nURLSession.DataTaskPublisher has the failure type URLError.\nJust publisher has Failure = Never because it can never fail.\n\nWhy is this useful?\nThe compiler knows exactly what type of errors can occur, making error handling safer.\n\nReal Project Example:\nA login API may fail due to no internet, timeout, or invalid credentials. These errors travel through the Combine pipeline until they are handled using operators like catch or retry.\n\nInterview Answer:\nFailure represents the type of error a Publisher can emit. If a Publisher cannot fail, its Failure type is Never.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_2": {
+      "page": 2,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 11,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is Never in Combine?",
+          "answer": "Never is a special Swift type that means an operation can never fail. In Combine, every Publisher must specify the type of error it can produce. If a Publisher cannot produce an error, its Failure type is Never.\n\nExample:\nJust(\"Hello\") publishes only one value and always succeeds, so its Failure type is Never.\n\nCode:\nlet publisher = Just(\"Hello\")\n\nReal Project Example:\nA Publisher that emits a hardcoded configuration value or a cached value may never fail.\n\nInterview Answer:\nNever indicates that a Publisher cannot emit any error. It guarantees that subscribers only need to handle successful values.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 12,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is AnyPublisher?",
+          "answer": "AnyPublisher is a type-erased Publisher. Instead of exposing the actual Publisher type, we expose a generic wrapper called AnyPublisher.\n\nThis hides implementation details and makes APIs easier to maintain.\n\nExample:\nInstead of returning Publishers.Map<Publishers.Decode<...>>, simply return AnyPublisher<User, Error>.\n\nReal Project Example:\nA NetworkService protocol returns AnyPublisher<User, Error>. Whether the implementation uses URLSession or cached data is hidden from callers.\n\nInterview Answer:\nAnyPublisher hides the concrete Publisher type while preserving its output and failure types. It improves abstraction and API flexibility.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 13,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "Why do we use eraseToAnyPublisher()?",
+          "answer": "eraseToAnyPublisher() converts a complex Publisher into an AnyPublisher.\n\nWithout it, the return type becomes very long because every Combine operator creates a new Publisher type.\n\nExample:\nA pipeline using map, filter, decode, and retry produces a deeply nested type.\nCalling eraseToAnyPublisher() simplifies the return type.\n\nCode:\nreturn publisher.eraseToAnyPublisher()\n\nReal Project Example:\nService layers expose AnyPublisher instead of implementation-specific Publisher types.\n\nInterview Answer:\neraseToAnyPublisher() performs type erasure, allowing us to hide complex Publisher implementations and expose a clean API.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 14,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is AnyCancellable?",
+          "answer": "AnyCancellable is an object that represents an active Combine subscription. As long as it exists, the subscription stays alive.\n\nWhen the AnyCancellable is deallocated, the subscription is automatically cancelled.\n\nExample:\nlet cancellable = publisher.sink { value in\n    print(value)\n}\n\nReal Project Example:\nA ViewModel stores API subscriptions in a Set<AnyCancellable> to keep network requests active while the screen is visible.\n\nInterview Answer:\nAnyCancellable manages the lifetime of a Combine subscription. Releasing it automatically cancels the subscription.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 15,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is the Cancellable protocol?",
+          "answer": "Cancellable is a protocol representing any task that can be cancelled.\n\nAnyCancellable conforms to this protocol.\n\nExample:\nA network request can be cancelled if the user leaves the screen.\n\nCode:\ncancellable.cancel()\n\nReal Project Example:\nCanceling ongoing API requests prevents unnecessary network usage when navigating away from a view.\n\nInterview Answer:\nThe Cancellable protocol defines the cancel() method, allowing asynchronous tasks to stop before completion.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 16,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "Why do we store subscriptions?",
+          "answer": "Combine subscriptions are automatically cancelled when their AnyCancellable is deallocated. If you don't store the subscription, it disappears immediately.\n\nExample:\npublisher.sink { value in\n    print(value)\n}\n\nThe subscription is released immediately after this statement finishes.\n\nReal Project Example:\nViewModels usually keep a Set<AnyCancellable> to store all active subscriptions.\n\nInterview Answer:\nSubscriptions must be stored to keep them alive. Otherwise, Combine cancels them immediately.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 17,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What happens if you don't store an AnyCancellable?",
+          "answer": "If you don't store the AnyCancellable returned by sink() or assign(), it is deallocated immediately.\n\nAs a result, the subscription is cancelled and you won't receive any values.\n\nExample:\nURLSession.shared.dataTaskPublisher(...)\n    .sink(...)\n\nThe request may never complete because the subscription is released.\n\nReal Project Example:\nDevelopers often wonder why an API response never arrives. The most common reason is forgetting to store the AnyCancellable.\n\nInterview Answer:\nIf the AnyCancellable is not retained, the subscription is cancelled immediately and no values are delivered.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 18,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "How does cancellation work in Combine?",
+          "answer": "Calling cancel() tells the subscription to stop receiving values. After cancellation, no additional values or completion events are delivered.\n\nExample:\nlet cancellable = publisher.sink { ... }\ncancellable.cancel()\n\nReal Project Example:\nWhen a user closes a search screen, ongoing search API requests can be cancelled to save bandwidth.\n\nInterview Answer:\nCancellation immediately terminates the subscription and releases associated resources.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 19,
+          "category": "fundamentals",
+          "difficulty": "intermediate",
+          "question": "What is Demand (Backpressure) in Combine?",
+          "answer": "Demand controls how many values a Subscriber is ready to receive from a Publisher.\n\nInstead of sending unlimited values, the Publisher waits until the Subscriber requests them.\n\nExample:\nImagine a conveyor belt producing boxes. If the worker can only handle five boxes at a time, they request five. The conveyor waits until more are requested.\n\nReal Project Example:\nLarge streams of data can overwhelm memory if values are produced faster than they are consumed. Demand helps prevent this.\n\nInterview Answer:\nDemand is Combine's backpressure mechanism. It allows Subscribers to control the rate at which Publishers emit values.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 20,
+          "category": "fundamentals",
+          "difficulty": "intermediate",
+          "question": "How does Demand work internally?",
+          "answer": "When a Subscriber subscribes, it requests an initial amount of Demand from the Publisher. The Publisher only sends that many values. The Subscriber can then request more as it processes existing values.\n\nExample:\nA Subscriber requests .max(3). The Publisher sends three values and waits until additional demand is requested.\n\nReal Project Example:\nStreaming large datasets becomes efficient because Subscribers process data at their own pace instead of receiving everything at once.\n\nInterview Answer:\nDemand is negotiated between the Subscriber and Publisher. It prevents overwhelming the Subscriber and provides efficient flow control.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_3": {
+      "page": 3,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 21,
+          "category": "publishers",
+          "difficulty": "beginner",
+          "question": "What is the Just Publisher?",
+          "answer": "Just is the simplest Publisher in Combine. It publishes exactly one value and then immediately sends a completion event. It can never fail, so its Failure type is Never.\n\nExample:\nJust(\"Hello Combine\")\n    .sink { print($0) }\n\nOutput:\nHello Combine\n\nReal Project Example:\nSuppose your app already has user information stored in memory. Instead of making an API call, you can wrap the cached object inside Just and return it as a Publisher.\n\nInterview Answer:\nJust publishes one value and immediately finishes. It is commonly used for testing, cached data, and simple synchronous values.",
+          "color": "#6BCB77"
+        },
+        {
+          "id": 22,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is the Future Publisher?",
+          "answer": "Future represents a single asynchronous operation. It eventually publishes either one value or one error and then completes.\n\nUnlike Just, Future performs asynchronous work such as API calls or database operations.\n\nExample:\nFuture<String, Error> { promise in\n    DispatchQueue.global().asyncAfter(deadline: .now() + 2) {\n        promise(.success(\"Success\"))\n    }\n}\n\nReal Project Example:\nWrapping a legacy completion-handler based API into Combine.\n\nInterview Answer:\nFuture is used for one-time asynchronous work. It emits either a single success value or a failure before completing.",
+          "color": "#4D96FF"
+        },
+        {
+          "id": 23,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "When should you use Future instead of Just?",
+          "answer": "Use Just when the value is already available synchronously. Use Future when the value will become available later after asynchronous work.\n\nExample:\nJust(User()) for cached data.\nFuture<User, Error> for a login API.\n\nReal Project Example:\nCached profile uses Just, while fetching profile from the server uses Future.\n\nInterview Answer:\nJust is synchronous and immediate. Future is asynchronous and waits until its work finishes.",
+          "color": "#56CFE1"
+        },
+        {
+          "id": 24,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is the Deferred Publisher?",
+          "answer": "Deferred delays the creation of another Publisher until a Subscriber actually subscribes.\n\nWithout Deferred, the Publisher is created immediately.\n\nExample:\nDeferred {\n    Future<Int, Never> { promise in\n        print(\"Started\")\n        promise(.success(10))\n    }\n}\n\nThe Future is created only when someone subscribes.\n\nReal Project Example:\nDelay expensive API preparation until it is actually needed.\n\nInterview Answer:\nDeferred postpones Publisher creation until subscription time, improving efficiency and avoiding unnecessary work.",
+          "color": "#48BFE3"
+        },
+        {
+          "id": 25,
+          "category": "publishers",
+          "difficulty": "beginner",
+          "question": "What is the Empty Publisher?",
+          "answer": "Empty is a Publisher that produces no values. It either completes immediately or stays idle depending on its configuration.\n\nExample:\nEmpty<Int, Never>()\n\nReal Project Example:\nReturn Empty when there is no data to load but you still want to return a Publisher.\n\nInterview Answer:\nEmpty publishes nothing. It is useful when an operation intentionally has no output.",
+          "color": "#4CC9F0"
+        },
+        {
+          "id": 26,
+          "category": "publishers",
+          "difficulty": "beginner",
+          "question": "What is the Fail Publisher?",
+          "answer": "Fail immediately terminates with an error without producing any values.\n\nExample:\nFail<String, URLError>(error: URLError(.badURL))\n\nReal Project Example:\nValidate input before making an API request. If validation fails, immediately return a Fail Publisher.\n\nInterview Answer:\nFail immediately publishes an error and finishes. It is useful for validation failures and testing.",
+          "color": "#06D6A0"
+        },
+        {
+          "id": 27,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is PassthroughSubject?",
+          "answer": "PassthroughSubject is a Subject that broadcasts values to subscribers but does not store the latest value.\n\nSubscribers only receive values published after they subscribe.\n\nExample:\nlet subject = PassthroughSubject<String, Never>()\nsubject.send(\"Hello\")\n\nReal Project Example:\nButton taps, logout events, notification events, refresh actions.\n\nInterview Answer:\nPassthroughSubject is used for event broadcasting. It forwards values to current subscribers without retaining previous values.",
+          "color": "#2EC4B6"
+        },
+        {
+          "id": 28,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is CurrentValueSubject?",
+          "answer": "CurrentValueSubject stores the latest value. Every new subscriber immediately receives the current value before future updates.\n\nExample:\nlet subject = CurrentValueSubject<Int, Never>(0)\nsubject.send(5)\n\nA new subscriber immediately receives 5.\n\nReal Project Example:\nAuthentication state, user profile, theme selection, language preference.\n\nInterview Answer:\nCurrentValueSubject always keeps the latest value and immediately sends it to new subscribers.",
+          "color": "#3A86FF"
+        },
+        {
+          "id": 29,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is the difference between PassthroughSubject and CurrentValueSubject?",
+          "answer": "PassthroughSubject does not keep any previous values. Subscribers only receive future events.\n\nCurrentValueSubject stores the latest value and immediately delivers it to new subscribers.\n\nExample:\nNotification events use PassthroughSubject.\nCurrent login state uses CurrentValueSubject.\n\nInterview Answer:\nUse PassthroughSubject for events and CurrentValueSubject for state. State always has a current value, while events do not.",
+          "color": "#457B9D"
+        },
+        {
+          "id": 30,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "When should you choose PassthroughSubject over CurrentValueSubject?",
+          "answer": "Choose PassthroughSubject when previous values are not important.\n\nExamples include:\n- Button taps\n- Navigation events\n- Logout notifications\n- Refresh actions\n- Analytics events\n\nChoose CurrentValueSubject when the application always needs the latest state.\n\nExamples include:\n- Login status\n- Current user\n- Selected language\n- Dark mode setting\n\nInterview Answer:\nPassthroughSubject is ideal for one-time events, while CurrentValueSubject is ideal for shared application state because it retains the latest value.",
+          "color": "#1D3557"
+        }
+      ]
+    },
+    "page_4": {
+      "page": 4,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 31,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is URLSession.DataTaskPublisher?",
+          "answer": "URLSession.DataTaskPublisher is a built-in Combine Publisher that performs a network request and publishes the response data and URLResponse.\n\nUnlike the traditional completion-handler approach, it fits naturally into a Combine pipeline.\n\nExample:\nURLSession.shared.dataTaskPublisher(for: url)\n    .map(\\.data)\n    .decode(type: User.self, decoder: JSONDecoder())\n    .sink(receiveCompletion: { print($0) }, receiveValue: { print($0) })\n\nReal Project Example:\nFetching a list of products from an e-commerce API.\n\nInterview Answer:\nDataTaskPublisher converts a URLSession network request into a Combine Publisher. It publishes the response data or an error, making it easy to chain decoding and error handling.",
+          "color": "#6BCB77"
+        },
+        {
+          "id": 32,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "How does NotificationCenter.Publisher work?",
+          "answer": "NotificationCenter.Publisher converts NotificationCenter notifications into a Combine stream.\n\nWhenever a notification is posted, subscribers automatically receive it.\n\nExample:\nNotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)\n    .sink { _ in\n        print(\"App became active\")\n    }\n\nReal Project Example:\nRefreshing data when the application returns to the foreground.\n\nInterview Answer:\nNotificationCenter.Publisher allows developers to observe system or custom notifications using Combine instead of addObserver().",
+          "color": "#4D96FF"
+        },
+        {
+          "id": 33,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is Timer.TimerPublisher?",
+          "answer": "Timer.TimerPublisher periodically publishes values at a specified time interval.\n\nExample:\nTimer.publish(every: 1, on: .main, in: .common)\n    .autoconnect()\n    .sink { _ in\n        print(\"Tick\")\n    }\n\nReal Project Example:\nCountdown timer, OTP timer, stock price refresh, weather refresh.\n\nInterview Answer:\nTimerPublisher emits values repeatedly at fixed intervals and is commonly used for countdowns and periodic updates.",
+          "color": "#56CFE1"
+        },
+        {
+          "id": 34,
+          "category": "publishers",
+          "difficulty": "beginner",
+          "question": "What is a Sequence Publisher?",
+          "answer": "A Sequence Publisher converts a Swift collection into a Publisher.\n\nEach element in the collection is published one by one.\n\nExample:\n[1,2,3,4].publisher\n    .sink {\n        print($0)\n    }\n\nOutput:\n1\n2\n3\n4\n\nReal Project Example:\nProcessing a list of cached objects before displaying them.\n\nInterview Answer:\nA Sequence Publisher publishes each element of a Swift collection as an individual value.",
+          "color": "#48BFE3"
+        },
+        {
+          "id": 35,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is @Published?",
+          "answer": "@Published is a property wrapper that automatically creates a Publisher whenever the property's value changes.\n\nExample:\nclass UserViewModel: ObservableObject {\n    @Published var name = \"\"\n}\n\nWhenever name changes, subscribers automatically receive the updated value.\n\nReal Project Example:\nUpdating a SwiftUI screen whenever API data changes.\n\nInterview Answer:\n@Published automatically publishes value changes, allowing SwiftUI views and Combine subscribers to react to updates.",
+          "color": "#4CC9F0"
+        },
+        {
+          "id": 36,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "How does @Published work internally?",
+          "answer": "@Published creates a hidden CurrentValueSubject behind the scenes.\n\nWhenever the property's value changes, the subject publishes the new value.\n\nExample:\n@Published var username = \"Prince\"\n\nSubscribers automatically receive every update.\n\nReal Project Example:\nA ViewModel updates its @Published products array after an API call, causing the UI to refresh automatically.\n\nInterview Answer:\nInternally, @Published behaves similarly to a CurrentValueSubject by storing and publishing the latest value whenever it changes.",
+          "color": "#06D6A0"
+        },
+        {
+          "id": 37,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is ObservableObject?",
+          "answer": "ObservableObject is a protocol that allows SwiftUI to observe changes in a class.\n\nProperties marked with @Published notify SwiftUI whenever their values change.\n\nExample:\nclass ProfileViewModel: ObservableObject {\n    @Published var user: User?\n}\n\nReal Project Example:\nA product list screen automatically refreshes when the ViewModel receives updated products from the server.\n\nInterview Answer:\nObservableObject enables SwiftUI to observe a class for changes, while @Published identifies which properties trigger UI updates.",
+          "color": "#2EC4B6"
+        },
+        {
+          "id": 38,
+          "category": "publishers",
+          "difficulty": "advanced",
+          "question": "Can you create your own custom Publisher?",
+          "answer": "Yes. You can create a custom Publisher by conforming to the Publisher protocol and implementing the receive(subscriber:) method.\n\nCustom Publishers are useful when integrating legacy APIs or creating reusable asynchronous components.\n\nReal Project Example:\nCreating a Publisher that wraps Bluetooth events or CoreLocation updates.\n\nInterview Answer:\nAlthough Combine provides many built-in Publishers, custom Publishers can be created when specialized asynchronous behavior is needed.",
+          "color": "#3A86FF"
+        },
+        {
+          "id": 39,
+          "category": "publishers",
+          "difficulty": "intermediate",
+          "question": "What is the difference between a Publisher and a Subject?",
+          "answer": "A Publisher only emits values.\nA Subject is both a Publisher and a Subscriber.\n\nA Subject can receive values using send() and immediately publish them to its subscribers.\n\nExample:\nlet subject = PassthroughSubject<String, Never>()\nsubject.send(\"Hello\")\n\nReal Project Example:\nA logout button sends an event through a Subject, while multiple screens subscribe to receive it.\n\nInterview Answer:\nEvery Subject is a Publisher, but not every Publisher is a Subject. Subjects allow manual emission of values.",
+          "color": "#457B9D"
+        },
+        {
+          "id": 40,
+          "category": "publishers",
+          "difficulty": "advanced",
+          "question": "How would you choose the correct Publisher in a real project?",
+          "answer": "The choice depends on the type of data being produced.\n\nUse Just for a single synchronous value.\nUse Future for one asynchronous result.\nUse Deferred to delay Publisher creation.\nUse Empty when no values need to be emitted.\nUse Fail for immediate failures.\nUse PassthroughSubject for events.\nUse CurrentValueSubject for application state.\nUse DataTaskPublisher for networking.\nUse TimerPublisher for periodic updates.\nUse NotificationCenter.Publisher for notifications.\n\nReal Project Example:\nAn e-commerce application may use DataTaskPublisher for product APIs, CurrentValueSubject for the shopping cart state, PassthroughSubject for checkout events, and TimerPublisher for flash sale countdowns.\n\nInterview Answer:\nSelecting the correct Publisher depends on whether the data is synchronous or asynchronous, stateful or event-based, one-time or continuous. Understanding these differences is important for writing clean and maintainable Combine code.",
+          "color": "#1D3557"
+        }
+      ]
+    },
+    "page_5": {
+      "page": 5,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 41,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What is the map operator in Combine?",
+          "answer": "The map operator transforms every value emitted by a Publisher into another value. It does not change the number of values—only their content.\n\nExample:\nlet publisher = Just(10)\npublisher\n    .map { $0 * 2 }\n    .sink { print($0) }\n\nOutput:\n20\n\nReal Project Example:\nA login API returns a UserResponse object containing many fields. The ViewModel only needs the username, so map is used to extract it.\n\nInterview Answer:\nThe map operator transforms each published value into a new value without changing the Publisher's structure. It is commonly used to convert models, format data, or extract properties.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 42,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What is compactMap in Combine?",
+          "answer": "compactMap transforms values and automatically removes nil values from the stream.\n\nExample:\nlet values = [1, nil, 3, nil, 5].publisher\nvalues\n    .compactMap { $0 }\n    .sink { print($0) }\n\nOutput:\n1\n3\n5\n\nReal Project Example:\nFiltering out invalid API responses before updating the UI.\n\nInterview Answer:\ncompactMap transforms values while removing nil values, ensuring downstream subscribers only receive valid data.",
+          "color": "#9D4EDD"
+        },
+        {
+          "id": 43,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What is the filter operator?",
+          "answer": "filter allows only values that satisfy a condition to pass through the pipeline.\n\nExample:\n[1,2,3,4,5].publisher\n    .filter { $0 % 2 == 0 }\n\nOutput:\n2\n4\n\nReal Project Example:\nDisplay only active users returned by an API.\n\nInterview Answer:\nfilter removes unwanted values from a Publisher based on a condition, allowing only matching values to continue.",
+          "color": "#7B2FBE"
+        },
+        {
+          "id": 44,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is flatMap in Combine?",
+          "answer": "flatMap transforms each emitted value into another Publisher and then merges the results into a single stream.\n\nIt is commonly used when one asynchronous operation depends on another.\n\nExample:\nLogin API → Fetch Profile API → Fetch Settings API.\n\nReal Project Example:\nAfter receiving a user ID from the login API, flatMap starts another Publisher to fetch the user's profile.\n\nInterview Answer:\nflatMap is used when each emitted value starts another asynchronous Publisher. It combines all resulting Publishers into one stream.",
+          "color": "#E040FB"
+        },
+        {
+          "id": 45,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "When should you use map instead of flatMap?",
+          "answer": "Use map when converting one value into another value.\nUse flatMap when converting one value into another Publisher.\n\nExample:\nmap:\nUser → UserViewModel\n\nflatMap:\nUserID → API Call returning Publisher<User>\n\nReal Project Example:\nFormatting dates uses map.\nFetching additional data from the server uses flatMap.\n\nInterview Answer:\nmap transforms values, while flatMap transforms values into Publishers for chaining asynchronous operations.",
+          "color": "#AA00FF"
+        },
+        {
+          "id": 46,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is tryMap?",
+          "answer": "tryMap works like map, but it allows throwing errors.\nIf an error is thrown, the Publisher completes with a failure.\n\nExample:\n.map { value in\n    guard value > 0 else {\n        throw ValidationError.invalid\n    }\n    return value\n}\n\nReal Project Example:\nValidate JSON fields before decoding.\n\nInterview Answer:\ntryMap performs value transformation while allowing throwing errors. Any thrown error terminates the Publisher with a failure.",
+          "color": "#D500F9"
+        },
+        {
+          "id": 47,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is replaceNil?",
+          "answer": "replaceNil replaces nil values with a default value.\n\nExample:\npublisher\n    .replaceNil(with: \"Unknown\")\n\nReal Project Example:\nIf the server returns a missing username, display 'Guest' instead.\n\nInterview Answer:\nreplaceNil provides a default value whenever the Publisher emits nil, preventing optional values from propagating downstream.",
+          "color": "#FF00E4"
+        },
+        {
+          "id": 48,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is replaceError?",
+          "answer": "replaceError catches any failure and replaces it with a default value before completing.\n\nExample:\npublisher\n    .replaceError(with: [])\n\nReal Project Example:\nIf the product API fails, display an empty product list instead of showing an error screen.\n\nInterview Answer:\nreplaceError converts a failed Publisher into a successful one by emitting a fallback value.",
+          "color": "#7209B7"
+        },
+        {
+          "id": 49,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is catch in Combine?",
+          "answer": "catch handles errors by replacing the failed Publisher with another Publisher.\n\nUnlike replaceError, catch can continue with an entirely new Publisher.\n\nExample:\napiPublisher\n    .catch { _ in\n        cachePublisher\n    }\n\nReal Project Example:\nIf a network request fails, load cached data from the local database instead.\n\nInterview Answer:\ncatch intercepts errors and switches to another Publisher, enabling graceful recovery from failures.",
+          "color": "#560BAD"
+        },
+        {
+          "id": 50,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is retry in Combine?",
+          "answer": "retry automatically resubscribes to a failed Publisher a specified number of times before forwarding the error.\n\nExample:\napiPublisher\n    .retry(3)\n\nIf the first request fails, Combine retries up to three additional times.\n\nReal Project Example:\nRetry a network request when the connection is temporarily unstable.\n\nInterview Answer:\nretry improves reliability by automatically repeating failed operations before reporting an error to the subscriber.",
+          "color": "#480CA8"
+        }
+      ]
+    },
+    "page_6": {
+      "page": 6,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 51,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is the merge operator in Combine?",
+          "answer": "The merge operator combines values from two or more Publishers of the same Output and Failure types into a single Publisher. Whenever any Publisher emits a value, the merged Publisher immediately forwards it.\n\nExample:\nlet publisher1 = PassthroughSubject<String, Never>()\nlet publisher2 = PassthroughSubject<String, Never>()\n\npublisher1\n    .merge(with: publisher2)\n    .sink { print($0) }\n\nReal Project Example:\nAn email app receives updates from both local cache and the server. Using merge, the UI receives updates from both sources as soon as they become available.\n\nInterview Answer:\nmerge combines multiple Publishers into one stream. Values are emitted whenever any Publisher produces a value.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 52,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is the zip operator?",
+          "answer": "zip combines values from multiple Publishers by pairing them in order. It waits until every Publisher has produced one value before emitting a tuple.\n\nExample:\nPublisher A: 1,2,3\nPublisher B: A,B,C\n\nOutput:\n(1,A)\n(2,B)\n(3,C)\n\nReal Project Example:\nDownloading a user's profile and account settings simultaneously, then processing both only after both requests complete.\n\nInterview Answer:\nzip synchronizes multiple Publishers by waiting for one value from each before producing a combined result.",
+          "color": "#9D4EDD"
+        },
+        {
+          "id": 53,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is combineLatest?",
+          "answer": "combineLatest combines the most recent value from each Publisher. After every Publisher has emitted at least one value, any new value from one Publisher triggers a new combined output.\n\nExample:\nUsername and Password text fields.\nWhenever either field changes, combineLatest emits the latest values from both.\n\nReal Project Example:\nEnable the Login button only when both username and password are valid.\n\nInterview Answer:\ncombineLatest emits the latest value from each Publisher whenever any Publisher updates. It is commonly used in forms and UI validation.",
+          "color": "#7B2FBE"
+        },
+        {
+          "id": 54,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is the difference between merge, zip, and combineLatest?",
+          "answer": "Although all three combine multiple Publishers, they behave differently.\n\nmerge emits values immediately from any Publisher.\nzip waits until every Publisher has one new value.\ncombineLatest always emits the latest value from every Publisher.\n\nReal Project Example:\nUse merge for notification events, zip for parallel API requests, and combineLatest for form validation.\n\nInterview Answer:\nmerge combines events, zip synchronizes events, and combineLatest always produces the newest combination of values.",
+          "color": "#E040FB"
+        },
+        {
+          "id": 55,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What is prepend?",
+          "answer": "prepend adds one or more values before the Publisher begins emitting its own values.\n\nExample:\n[2,3,4].publisher\n    .prepend(1)\n\nOutput:\n1\n2\n3\n4\n\nReal Project Example:\nShow a 'Loading...' placeholder before real API data arrives.\n\nInterview Answer:\nprepend inserts values at the beginning of a Publisher's output stream.",
+          "color": "#AA00FF"
+        },
+        {
+          "id": 56,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What is append?",
+          "answer": "append adds values after the original Publisher has completed.\n\nExample:\n[1,2].publisher\n    .append(3,4)\n\nOutput:\n1\n2\n3\n4\n\nReal Project Example:\nAppend a 'Finished' status after processing all items.\n\nInterview Answer:\nappend emits additional values after the original Publisher successfully completes.",
+          "color": "#D500F9"
+        },
+        {
+          "id": 57,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is scan?",
+          "answer": "scan accumulates values over time and publishes every intermediate result.\n\nExample:\n[1,2,3,4].publisher\n    .scan(0) { total, value in\n        total + value\n    }\n\nOutput:\n1\n3\n6\n10\n\nReal Project Example:\nCalculating a running account balance as transactions arrive.\n\nInterview Answer:\nscan continuously accumulates values and publishes each intermediate result, making it useful for running totals and state calculations.",
+          "color": "#FF00E4"
+        },
+        {
+          "id": 58,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is reduce?",
+          "answer": "reduce accumulates all values but publishes only the final result after the Publisher completes.\n\nExample:\n[1,2,3,4].publisher\n    .reduce(0, +)\n\nOutput:\n10\n\nReal Project Example:\nCalculate the total price of all items in a shopping cart after all items have been processed.\n\nInterview Answer:\nreduce waits until the Publisher finishes and then emits one final accumulated value.",
+          "color": "#7209B7"
+        },
+        {
+          "id": 59,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is collect?",
+          "answer": "collect gathers multiple emitted values into a single array before publishing them.\n\nExample:\n[1,2,3].publisher\n    .collect()\n\nOutput:\n[1,2,3]\n\nIt can also collect values in batches using collect(count).\n\nReal Project Example:\nBatch API responses before sending them to another service.\n\nInterview Answer:\ncollect groups multiple emitted values into an array, allowing batch processing.",
+          "color": "#560BAD"
+        },
+        {
+          "id": 60,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is removeDuplicates?",
+          "answer": "removeDuplicates prevents consecutive duplicate values from reaching subscribers.\n\nExample:\nPublisher emits:\nA\nA\nB\nB\nC\n\nOutput:\nA\nB\nC\n\nReal Project Example:\nAvoid unnecessary UI updates when the same application state is published multiple times.\n\nInterview Answer:\nremoveDuplicates filters out consecutive duplicate values, reducing unnecessary processing and improving performance.",
+          "color": "#480CA8"
+        }
+      ]
+    },
+    "page_7": {
+      "page": 7,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 61,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is debounce in Combine?",
+          "answer": "The debounce operator waits for a specified amount of time before publishing the latest value. If another value arrives before the waiting period ends, the timer resets.\n\nExample:\nA user types 'S', 'Sw', 'Swi', 'Swif', 'Swift'. Instead of making five API calls, debounce waits until the user stops typing for 500 milliseconds and then publishes only 'Swift'.\n\nCode:\nsearchTextPublisher\n    .debounce(for: .milliseconds(500), scheduler: RunLoop.main)\n\nReal Project Example:\nSearch bars, autocomplete, product search, and filtering large lists.\n\nCommon Mistake:\nMany developers think debounce delays every value. It actually publishes only the most recent value after the user stops generating events.\n\nInterview Answer:\ndebounce waits until no new values arrive for a specified period before publishing the latest value. It is commonly used to reduce unnecessary API calls while typing.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 62,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is throttle in Combine?",
+          "answer": "Throttle limits how frequently values are published. Unlike debounce, it continues publishing values but only at a fixed interval.\n\nExample:\nIf a button is tapped 20 times in one second and throttle is set to one second, only one tap is processed each second.\n\nCode:\nbuttonTapPublisher\n    .throttle(for: .seconds(1), scheduler: RunLoop.main, latest: true)\n\nReal Project Example:\nPrevent users from submitting the same payment or login request multiple times.\n\nInterview Answer:\nThrottle limits the frequency of published values. It is useful for preventing repeated actions while still allowing periodic updates.",
+          "color": "#9D4EDD"
+        },
+        {
+          "id": 63,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is the difference between debounce and throttle?",
+          "answer": "Although both reduce the number of emitted values, they solve different problems.\n\nDebounce waits until events stop before publishing.\nThrottle publishes values at a fixed rate regardless of how many arrive.\n\nReal Project Example:\nUse debounce for search text.\nUse throttle for button taps, scrolling events, GPS updates, or analytics.\n\nInterview Answer:\nDebounce waits for inactivity before publishing, while throttle limits how often values are published over time.",
+          "color": "#7B2FBE"
+        },
+        {
+          "id": 64,
+          "category": "operators",
+          "difficulty": "intermediate",
+          "question": "What is delay in Combine?",
+          "answer": "The delay operator postpones the delivery of values without changing the values themselves.\n\nExample:\nJust(\"Success\")\n    .delay(for: .seconds(2), scheduler: RunLoop.main)\n\nThe value is delivered two seconds later.\n\nReal Project Example:\nDisplaying a splash screen, delaying success messages, or showing animations before updating the UI.\n\nInterview Answer:\nDelay postpones the delivery of values while preserving their order and content.",
+          "color": "#E040FB"
+        },
+        {
+          "id": 65,
+          "category": "operators",
+          "difficulty": "advanced",
+          "question": "What is timeout in Combine?",
+          "answer": "Timeout automatically fails a Publisher if it does not emit a value within the specified duration.\n\nExample:\napiPublisher\n    .timeout(.seconds(10), scheduler: DispatchQueue.main)\n\nIf the server takes longer than ten seconds, the Publisher fails.\n\nReal Project Example:\nPrevent users from waiting forever when a network request hangs.\n\nInterview Answer:\nTimeout terminates a Publisher if it takes too long to produce a value, allowing the application to recover gracefully.",
+          "color": "#AA00FF"
+        },
+        {
+          "id": 66,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What is first in Combine?",
+          "answer": "The first operator publishes only the first value emitted by a Publisher and then immediately completes.\n\nExample:\n[10,20,30].publisher\n    .first()\n\nOutput:\n10\n\nReal Project Example:\nUse the first GPS location update instead of continuously tracking the user's location.\n\nInterview Answer:\nFirst takes only the initial value from a Publisher and ignores all remaining values.",
+          "color": "#D500F9"
+        },
+        {
+          "id": 67,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What is last in Combine?",
+          "answer": "The last operator waits until the Publisher completes and then emits only the final value.\n\nExample:\n[1,2,3,4].publisher\n    .last()\n\nOutput:\n4\n\nReal Project Example:\nReturn the last processed log entry after processing a sequence of records.\n\nInterview Answer:\nLast publishes only the final emitted value after the Publisher finishes.",
+          "color": "#FF00E4"
+        },
+        {
+          "id": 68,
+          "category": "operators",
+          "difficulty": "beginner",
+          "question": "What are prefix and dropFirst operators?",
+          "answer": "Prefix limits how many values are emitted.\nDropFirst ignores the first specified number of values.\n\nExample:\n[1,2,3,4,5].publisher\n    .prefix(3)\n\nOutput:\n1\n2\n3\n\nExample:\n[1,2,3,4].publisher\n    .dropFirst(2)\n\nOutput:\n3\n4\n\nReal Project Example:\nIgnore the initial empty value of a text field using dropFirst(). Show only the first five search suggestions using prefix().\n\nInterview Answer:\nPrefix limits output, while dropFirst skips initial values before continuing normally.",
+          "color": "#7209B7"
+        },
+        {
+          "id": 69,
+          "category": "operators",
+          "difficulty": "advanced",
+          "question": "What is switchToLatest in Combine?",
+          "answer": "SwitchToLatest subscribes only to the most recent Publisher and automatically cancels all previous Publishers.\n\nExample:\nA user searches 'S', then 'Sw', then 'Swift'. Every new search starts a new API request. Previous requests are cancelled automatically.\n\nReal Project Example:\nLive search, autocomplete, filtering large datasets, and type-ahead suggestions.\n\nInterview Answer:\nSwitchToLatest ensures that only the latest asynchronous operation remains active, preventing outdated results from reaching the UI.",
+          "color": "#560BAD"
+        },
+        {
+          "id": 70,
+          "category": "operators",
+          "difficulty": "advanced",
+          "question": "What is the share operator?",
+          "answer": "Share allows multiple subscribers to use the same upstream Publisher instead of creating separate subscriptions.\n\nWithout share(), every subscriber starts a new network request.\nWith share(), one network request is shared by all subscribers.\n\nExample:\nlet sharedPublisher = apiPublisher\n    .share()\n\nReal Project Example:\nA dashboard screen where multiple ViewModels require the same API response.\n\nInterview Answer:\nShare prevents duplicate work by allowing multiple subscribers to receive values from a single upstream Publisher.",
+          "color": "#480CA8"
+        }
+      ]
+    },
+    "page_8": {
+      "page": 8,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 71,
+          "category": "threading",
+          "difficulty": "beginner",
+          "question": "What is a Scheduler in Combine?",
+          "answer": "A Scheduler in Combine defines where and when work will be executed. It controls the thread or queue on which values are produced or received.\n\nExample schedulers include:\n- DispatchQueue.main (UI updates)\n- DispatchQueue.global (background work)\n- RunLoop (timers)\n\nReal Project Example:\nFetching data on a background thread and updating the UI on the main thread.\n\nInterview Answer:\nA Scheduler controls execution context in Combine. It defines the thread where work is performed or results are delivered.",
+          "color": "#F9C74F"
+        },
+        {
+          "id": 72,
+          "category": "threading",
+          "difficulty": "intermediate",
+          "question": "What is receive(on:) in Combine?",
+          "answer": "receive(on:) changes the thread where downstream operators and subscribers receive values.\n\nExample:\napiPublisher\n    .receive(on: DispatchQueue.main)\n    .sink { value in\n        // UI update\n    }\n\nReal Project Example:\nUpdating a UITableView or SwiftUI view after receiving API data.\n\nInterview Answer:\nreceive(on:) ensures that values are delivered on a specific thread, commonly the main thread for UI updates.",
+          "color": "#F9844A"
+        },
+        {
+          "id": 73,
+          "category": "threading",
+          "difficulty": "intermediate",
+          "question": "What is subscribe(on:) in Combine?",
+          "answer": "subscribe(on:) changes the thread where the upstream work begins. It affects where the Publisher executes its work.\n\nExample:\napiPublisher\n    .subscribe(on: DispatchQueue.global())\n    .sink { ... }\n\nReal Project Example:\nPerforming network requests or heavy JSON parsing on a background thread.\n\nInterview Answer:\nsubscribe(on:) defines where the Publisher starts execution, usually used for background work.",
+          "color": "#F8961E"
+        },
+        {
+          "id": 74,
+          "category": "threading",
+          "difficulty": "advanced",
+          "question": "What is the difference between receive(on:) and subscribe(on:)?",
+          "answer": "subscribe(on:) controls where the upstream work is executed.\nreceive(on:) controls where the downstream receives values.\n\nExample:\nsubscribe(on:) → background thread (network call)\nreceive(on:) → main thread (UI update)\n\nReal Project Example:\nFetch API on background thread and update SwiftUI view on main thread.\n\nInterview Answer:\nsubscribe(on:) affects upstream execution, while receive(on:) affects downstream delivery.",
+          "color": "#F3722C"
+        },
+        {
+          "id": 75,
+          "category": "threading",
+          "difficulty": "intermediate",
+          "question": "What role does DispatchQueue play in Combine?",
+          "answer": "DispatchQueue is commonly used as a Scheduler in Combine for managing background and main thread execution.\n\nExample:\nDispatchQueue.global() for background tasks\nDispatchQueue.main for UI updates\n\nReal Project Example:\nNetwork requests run on background queues while UI updates happen on the main queue.\n\nInterview Answer:\nDispatchQueue is used as a scheduler to control concurrency in Combine pipelines.",
+          "color": "#F94144"
+        },
+        {
+          "id": 76,
+          "category": "threading",
+          "difficulty": "beginner",
+          "question": "What is RunLoop in Combine?",
+          "answer": "RunLoop is a scheduler that runs tasks on a thread's run loop, often used for timers and UI-related periodic events.\n\nExample:\nTimer.publish(every: 1, on: .main, in: .common)\n\nReal Project Example:\nUpdating a countdown timer in the UI.\n\nInterview Answer:\nRunLoop is used for scheduling time-based events like timers in Combine.",
+          "color": "#FFBE0B"
+        },
+        {
+          "id": 77,
+          "category": "threading",
+          "difficulty": "beginner",
+          "question": "What is OperationQueue in Combine?",
+          "answer": "OperationQueue is a scheduler that allows controlled concurrency with priorities and dependencies.\n\nExample:\nUse OperationQueue for CPU-intensive tasks like image processing.\n\nReal Project Example:\nBatch image resizing or background data processing.\n\nInterview Answer:\nOperationQueue provides advanced task scheduling with concurrency control in Combine.",
+          "color": "#FB5607"
+        },
+        {
+          "id": 78,
+          "category": "threading",
+          "difficulty": "intermediate",
+          "question": "Why is the main thread important in Combine?",
+          "answer": "The main thread is responsible for all UI updates. Any UI change must happen on the main thread to avoid crashes or inconsistent UI behavior.\n\nExample:\n.receive(on: DispatchQueue.main)\n\nReal Project Example:\nUpdating labels, tables, and SwiftUI views after API responses.\n\nInterview Answer:\nUI updates must always happen on the main thread to ensure thread safety and prevent UI issues.",
+          "color": "#FF006E"
+        },
+        {
+          "id": 79,
+          "category": "threading",
+          "difficulty": "intermediate",
+          "question": "What happens if you update UI from a background thread in Combine?",
+          "answer": "Updating UI from a background thread can cause unpredictable behavior, crashes, or visual glitches.\n\nCombine requires switching to the main thread before UI updates.\n\nReal Project Example:\nWithout receive(on:), API response might update UI incorrectly or crash the app.\n\nInterview Answer:\nUI updates from background threads are unsafe. Combine requires switching to the main thread using receive(on:).",
+          "color": "#E63946"
+        },
+        {
+          "id": 80,
+          "category": "threading",
+          "difficulty": "advanced",
+          "question": "What are best practices for threading in Combine?",
+          "answer": "Best practices include:\n\n- Use subscribe(on:) for background work\n- Use receive(on:) for UI updates\n- Keep heavy work off the main thread\n- Avoid unnecessary thread switching\n- Always ensure UI updates happen on DispatchQueue.main\n\nReal Project Example:\nA network layer performs API calls on a background queue and delivers results on the main queue for UI rendering.\n\nInterview Answer:\nCombine threading best practices ensure smooth UI performance by separating background processing and main thread updates using appropriate schedulers.",
+          "color": "#D62828"
+        }
+      ]
+    },
+    "page_9": {
+      "page": 9,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 81,
+          "category": "memory_management",
+          "difficulty": "intermediate",
+          "question": "What is AnyCancellable lifecycle in Combine?",
+          "answer": "AnyCancellable represents an active subscription. The subscription stays alive as long as the AnyCancellable instance is retained. When it is deallocated, Combine automatically cancels the subscription.\n\nExample:\nlet cancellable = publisher.sink { value in\n    print(value)\n}\n\nReal Project Example:\nViewModels store subscriptions in a Set<AnyCancellable> so API calls remain active while the screen is visible.\n\nInterview Answer:\nAnyCancellable controls the lifecycle of a subscription. When released, it automatically cancels the stream.",
+          "color": "#4ECDC4"
+        },
+        {
+          "id": 82,
+          "category": "memory_management",
+          "difficulty": "advanced",
+          "question": "What is a retain cycle in Combine?",
+          "answer": "A retain cycle happens when a closure strongly captures self, and self also holds the subscription. This prevents deallocation and causes memory leaks.\n\nExample:\npublisher.sink { self.updateUI() }\n\nReal Project Example:\nA ViewModel retains a subscription, and the closure strongly captures the ViewModel, preventing deinit from being called.\n\nInterview Answer:\nA retain cycle occurs when self strongly captures a Combine subscription closure, causing memory leaks.",
+          "color": "#45B7AA"
+        },
+        {
+          "id": 83,
+          "category": "memory_management",
+          "difficulty": "intermediate",
+          "question": "Why do we use weak self in Combine?",
+          "answer": "We use weak self to prevent retain cycles by avoiding strong reference capture inside closures.\n\nExample:\npublisher.sink { [weak self] value in\n    self?.updateUI(value)\n}\n\nReal Project Example:\nUpdating UI safely without preventing ViewModel deallocation when the screen is dismissed.\n\nInterview Answer:\nweak self prevents memory leaks by breaking strong reference cycles inside Combine closures.",
+          "color": "#26A69A"
+        },
+        {
+          "id": 84,
+          "category": "memory_management",
+          "difficulty": "beginner",
+          "question": "What is store(in:) in Combine?",
+          "answer": "store(in:) is used to store AnyCancellable instances inside a collection like Set<AnyCancellable>.\n\nExample:\ncancellable.store(in: &cancellables)\n\nReal Project Example:\nA ViewModel stores multiple API subscriptions in a cancellables set.\n\nInterview Answer:\nstore(in:) manages multiple subscriptions by storing them in a collection for automatic lifecycle management.",
+          "color": "#00897B"
+        },
+        {
+          "id": 85,
+          "category": "memory_management",
+          "difficulty": "intermediate",
+          "question": "What happens when AnyCancellable is deallocated?",
+          "answer": "When AnyCancellable is deallocated, Combine automatically cancels the subscription. No further values are received from the Publisher.\n\nReal Project Example:\nLeaving a screen deallocates its ViewModel, which cancels all ongoing API requests.\n\nInterview Answer:\nDeallocating AnyCancellable automatically cancels the subscription and stops receiving events.",
+          "color": "#00796B"
+        },
+        {
+          "id": 86,
+          "category": "memory_management",
+          "difficulty": "advanced",
+          "question": "How do memory leaks happen in Combine?",
+          "answer": "Memory leaks occur when subscriptions are not properly cancelled or when strong reference cycles exist between self and Combine closures.\n\nCommon causes:\n- Missing weak self\n- Not storing cancellables properly\n- Long-lived publishers holding references\n\nReal Project Example:\nA ViewModel never deallocates because a Combine subscription strongly captures self.\n\nInterview Answer:\nMemory leaks in Combine are caused by retain cycles and improper cancellation of subscriptions.",
+          "color": "#006064"
+        },
+        {
+          "id": 87,
+          "category": "memory_management",
+          "difficulty": "intermediate",
+          "question": "Why is weak self important in ViewModels?",
+          "answer": "ViewModels often own Combine subscriptions. If closures strongly capture self, the ViewModel may never deallocate.\n\nUsing weak self ensures safe deallocation when the view is dismissed.\n\nReal Project Example:\nA screen is closed but API calls still keep the ViewModel in memory due to strong references.\n\nInterview Answer:\nweak self prevents ViewModels from being retained by Combine subscriptions, avoiding memory leaks.",
+          "color": "#00838F"
+        },
+        {
+          "id": 88,
+          "category": "memory_management",
+          "difficulty": "intermediate",
+          "question": "What is the role of deinit in Combine debugging?",
+          "answer": "deinit is used to verify whether an object like a ViewModel is properly deallocated. If deinit is not called, it indicates a memory leak.\n\nExample:\ndeinit {\n    print(\"ViewModel deallocated\")\n}\n\nReal Project Example:\nChecking whether all Combine subscriptions are properly cancelled when navigating away from a screen.\n\nInterview Answer:\ndeinit helps detect memory leaks by confirming whether Combine-owned objects are properly released.",
+          "color": "#0097A7"
+        },
+        {
+          "id": 89,
+          "category": "memory_management",
+          "difficulty": "advanced",
+          "question": "What is subscription ownership in Combine?",
+          "answer": "Subscription ownership defines who is responsible for keeping the subscription alive. In most cases, the ViewModel or controller owns the AnyCancellable.\n\nReal Project Example:\nA ViewModel owns API subscriptions while the View holds a reference to the ViewModel.\n\nInterview Answer:\nSubscription ownership ensures that the correct object retains and manages the lifecycle of Combine streams.",
+          "color": "#00ACC1"
+        },
+        {
+          "id": 90,
+          "category": "memory_management",
+          "difficulty": "advanced",
+          "question": "What are best practices to avoid memory issues in Combine?",
+          "answer": "Best practices include:\n\n- Always use weak self in closures\n- Store subscriptions in Set<AnyCancellable>\n- Cancel subscriptions when no longer needed\n- Avoid strong reference cycles\n- Verify deinit for cleanup\n\nReal Project Example:\nViewModels release all subscriptions when screens are dismissed, preventing memory leaks and unnecessary API calls.\n\nInterview Answer:\nProper lifecycle management, weak references, and cancellation are key to avoiding memory leaks in Combine.",
+          "color": "#00BCD4"
+        }
+      ]
+    },
+    "page_10": {
+      "page": 10,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 91,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "What is backpressure in Combine?",
+          "answer": "Backpressure is the ability of a system to handle situations where a Publisher emits values faster than a Subscriber can process them. Combine handles backpressure using Demand, where the Subscriber controls how many values it can receive.\n\nExample:\nA Publisher emits 1000 events per second, but the UI can only process 10 per second. Demand ensures only manageable values are delivered.\n\nReal Project Example:\nHandling large streaming data or fast user input without crashing or blocking UI.\n\nInterview Answer:\nBackpressure is a mechanism that prevents overload by allowing Subscribers to control the rate of data they receive using Demand.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 92,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "How do you create a custom Publisher in Combine?",
+          "answer": "A custom Publisher is created by conforming to the Publisher protocol and implementing receive(subscriber:). It allows full control over how values are emitted.\n\nExample use case:\nWrapping a legacy callback-based API or integrating a custom event system.\n\nReal Project Example:\nCreating a Publisher for Bluetooth events or CoreLocation updates.\n\nInterview Answer:\nCustom Publishers are built by conforming to Publisher protocol, allowing developers to define how and when values are emitted.",
+          "color": "#FF924C"
+        },
+        {
+          "id": 93,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "What is shareReplay (or how would you implement it in Combine)?",
+          "answer": "Combine does not provide shareReplay directly, but it can be implemented using share() combined with a buffering mechanism like CurrentValueSubject or operators.\n\nPurpose:\nShareReplay allows multiple subscribers to share the same subscription and replay the last emitted value.\n\nReal Project Example:\nAvoid multiple API calls when multiple ViewModels need the same cached response.\n\nInterview Answer:\nshareReplay is used to share a single subscription and replay last emitted values to new subscribers. It is typically implemented using share and caching techniques.",
+          "color": "#FFCA3A"
+        },
+        {
+          "id": 94,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "Why do we use eraseToAnyPublisher in production architecture?",
+          "answer": "eraseToAnyPublisher hides complex internal Publisher chains and exposes a clean API boundary.\n\nWithout it, return types become large and tightly coupled to implementation.\n\nReal Project Example:\nA Repository layer returns AnyPublisher<User, Error> while internally using multiple operators and networking logic.\n\nInterview Answer:\neraseToAnyPublisher provides type erasure, simplifying architecture and hiding internal Combine implementation details.",
+          "color": "#8AC926"
+        },
+        {
+          "id": 95,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "How do you test Combine pipelines?",
+          "answer": "Combine pipelines are tested using expectations and controlled schedulers like TestScheduler or DispatchQueue.\n\nExample:\nUse XCTestExpectation to wait for async values.\n\nReal Project Example:\nTesting ViewModel logic that transforms API responses into UI models.\n\nInterview Answer:\nCombine pipelines are tested by subscribing in test cases and using expectations to validate emitted values and completion events.",
+          "color": "#1982C4"
+        },
+        {
+          "id": 96,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "How do you handle errors in a production Combine pipeline?",
+          "answer": "Errors in Combine are handled using operators like catch, retry, replaceError, or mapError.\n\nStrategy:\n- retry for transient failures\n- catch for fallback publishers\n- replaceError for safe default values\n\nReal Project Example:\nIf API fails, fallback to cached data using catch.\n\nInterview Answer:\nCombine provides multiple error-handling strategies like retry, catch, and replaceError to build resilient pipelines.",
+          "color": "#6A4C93"
+        },
+        {
+          "id": 97,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "What are performance considerations in Combine?",
+          "answer": "Performance considerations include avoiding unnecessary operator chains, reducing subscriptions, and minimizing thread switching.\n\nBest Practices:\n- Use share() to avoid duplicate work\n- Avoid excessive map/flatMap chains\n- Keep UI updates on main thread only\n\nReal Project Example:\nOptimizing a feed screen that receives frequent updates.\n\nInterview Answer:\nCombine performance is improved by reducing redundant pipelines, avoiding duplicate subscriptions, and minimizing expensive transformations.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 98,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "How does Combine fit into MVVM architecture?",
+          "answer": "In MVVM, ViewModel acts as the middle layer between Model and View. Combine is used to bind data streams between them.\n\nFlow:\nModel → Publisher → ViewModel → @Published → View\n\nReal Project Example:\nAPI response updates ViewModel, which automatically updates SwiftUI View.\n\nInterview Answer:\nCombine enables reactive MVVM by binding model data to UI through ViewModels using Publishers and @Published properties.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 99,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "What are common mistakes developers make in Combine?",
+          "answer": "Common mistakes include:\n- Not storing AnyCancellable\n- Retain cycles due to strong self capture\n- Overusing flatMap unnecessarily\n- Incorrect thread handling\n- Not using share() when needed\n\nReal Project Example:\nAPI calls not firing because subscription is not retained.\n\nInterview Answer:\nMost Combine issues come from memory management mistakes, incorrect threading, and misuse of operators.",
+          "color": "#48CAE4"
+        },
+        {
+          "id": 100,
+          "category": "advanced",
+          "difficulty": "advanced",
+          "question": "How would you design a production-ready Combine networking layer?",
+          "answer": "A production Combine networking layer should include:\n- API service layer returning AnyPublisher\n- Error handling using catch and retry\n- Decoding using map/decode operators\n- Threading using subscribe(on:) and receive(on:)\n- Caching layer for optimization\n- Repository pattern for abstraction\n\nReal Project Example:\nNetworkManager → APIService → Repository → ViewModel → SwiftUI View\n\nInterview Answer:\nA production Combine architecture uses layered design with proper abstraction, error handling, threading control, and type-erased Publishers for scalability and maintainability.",
+          "color": "#06D6A0"
+        }
+      ]
+    }
+  }
+}

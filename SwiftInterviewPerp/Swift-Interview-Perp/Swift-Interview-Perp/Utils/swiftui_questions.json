@@ -1,0 +1,805 @@
+{
+  "metadata": {
+    "total_items": 90,
+    "total_pages": 9,
+    "page_size": 9,
+    "topic": "SwiftUI Framework",
+    "categories": [
+      "fundamentals",
+      "stateManagement",
+      "navigation",
+      "animation",
+      "concurrency",
+      "uikitInterop",
+      "architecture",
+      "performance",
+      "accessibility"
+    ],
+    "difficulties": [
+      "beginner",
+      "intermediate",
+      "advanced"
+    ]
+  },
+  "pages": {
+    "page_1": {
+      "page": 1,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 1,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "Why are SwiftUI views structs instead of classes?",
+          "answer": "SwiftUI views are structs because they're value types \u2014 cheap to create, copied on change, no shared mutable state. SwiftUI recreates them instantly without heap allocation, making diffing fast.\n\nCode:\nstruct ProfileView: View {\n    var name: String\n    var body: some View { Text(\"Hello, \\(name)\") }\n}\n\nInterview Answer:\nStructs are lightweight, stateless, easily compared. This lets SwiftUI recreate views cheaply and detect changes efficiently.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 2,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "How does SwiftUI's diffing algorithm work?",
+          "answer": "SwiftUI builds an attribute graph. When state changes, only affected views recompute and diff against previous tree. Unchanged views skipped entirely.\n\nCode:\nstruct ContentView: View {\n    @State private var count = 0\n    var body: some View {\n        VStack {\n            Text(\"Count: \\(count)\") // Re-renders when count changes\n            Image(systemName: \"star\") // Untouched\n        }\n    }\n}\n\nInterview Answer:\nOnly affected views recompute. SwiftUI diffs and updates only changed nodes on screen.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 3,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is the role of `body` in a SwiftUI view?",
+          "answer": "body is a computed property describing the view. SwiftUI calls it whenever state changes. Must be pure \u2014 no side effects.\n\nCode:\nstruct LoginView: View {\n    @State private var isLoggedIn = false\n    var body: some View {\n        if isLoggedIn { Text(\"Welcome!\") }\n        else { Button(\"Log In\") { isLoggedIn = true } }\n    }\n}\n\nInterview Answer:\nbody is pure. SwiftUI safely recomputes it whenever state changes.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 4,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is `@ViewBuilder` and when do you use it?",
+          "answer": "@ViewBuilder is a result builder letting closures return multiple views without explicit returns. Use for custom containers.\n\nCode:\nstruct Card<Content: View>: View {\n    @ViewBuilder var content: Content\n    var body: some View { content.padding().background(Color.white).cornerRadius(12) }\n}\n\nInterview Answer:\n@ViewBuilder enables declarative syntax for custom containers.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 5,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What does `some View` mean as a return type?",
+          "answer": "some View is opaque \u2014 compiler knows concrete type, caller sees only View. Avoids verbose generics while preserving type safety.\n\nCode:\nstruct MyView: View {\n    var body: some View {\n        VStack { Text(\"Hello\"); Image(systemName: \"star\") }\n    }\n}\n\nInterview Answer:\nOpaque type keeps signatures readable while enabling efficient diffing.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 6,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "How does modifier order affect SwiftUI layout?",
+          "answer": "Each modifier wraps the view in a new layer. Order changes visual result.\n\nCode:\nText(\"Hi\").padding().background(.red) // Red covers padded area\nText(\"Hi\").background(.red).padding() // Red tight to text\n\nInterview Answer:\nModifier order matters. Reason top-to-bottom through the chain.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 7,
+          "category": "fundamentals",
+          "difficulty": "intermediate",
+          "question": "What is `GeometryReader` and what are its pitfalls?",
+          "answer": "GeometryReader provides size and coordinates. Pitfall: greedy \u2014 expands to fill space, breaking layouts. Wrap inside .background or .overlay.\n\nCode:\nColor.clear.frame(height: 8).background(\n    GeometryReader { proxy in\n        Rectangle().frame(width: proxy.size.width * 0.7)\n    }\n)\n\nInterview Answer:\nGreedy layout tool. Use carefully or prefer .onGeometryChange (iOS 17+).",
+          "color": "#E85D04"
+        },
+        {
+          "id": 8,
+          "category": "fundamentals",
+          "difficulty": "beginner",
+          "question": "What is the difference between `List` and `LazyVStack`?",
+          "answer": "List: built-in swipe-to-delete, reordering. LazyVStack: full control, lazy loading.\n\nCode:\nList(items) { item in ItemRow(item: item) }.onDelete { items.remove(atOffsets: $0) }\nScrollView { LazyVStack { ForEach(items) { CustomCard($0) } } }\n\nInterview Answer:\nList for standard rows. LazyVStack for custom layouts.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 9,
+          "category": "fundamentals",
+          "difficulty": "advanced",
+          "question": "What is `PreferenceKey` used for?",
+          "answer": "PreferenceKey lets children pass data up to parents \u2014 reverse of Environment.\n\nCode:\nstruct HeightKey: PreferenceKey {\n    static var defaultValue: CGFloat = 0\n    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = nextValue() }\n}\n\nInterview Answer:\nChildren report to parents using .preference() and parents read with .onPreferenceChange().",
+          "color": "#FAA307"
+        },
+        {
+          "id": 10,
+          "category": "fundamentals",
+          "difficulty": "intermediate",
+          "question": "Explain the `id` modifier and its effect on view identity.",
+          "answer": ".id(_:) sets view identity. When id changes, view is destroyed and recreated, resetting all @State.\n\nCode:\nTextField(\"Name\", text: $name).id(selectedUser.id)\n\nInterview Answer:\nExpensive \u2014 use only for intentional full resets.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_2": {
+      "page": 2,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 11,
+          "category": "stateManagement",
+          "difficulty": "beginner",
+          "question": "What is the difference between @State and @Binding?",
+          "answer": "@State owns value. @Binding references state owned elsewhere.\n\nCode:\nstruct Parent: View {\n    @State private var isOn = false\n    var body: some View { Toggle(isOn: $isOn) }\n}\n\nInterview Answer:\n@State is source of truth. @Binding is two-way reference.",
+          "color": "#6BCB77"
+        },
+        {
+          "id": 12,
+          "category": "stateManagement",
+          "difficulty": "intermediate",
+          "question": "What is the difference between @StateObject and @ObservedObject?",
+          "answer": "@StateObject creates object once. @ObservedObject receives from outside, doesn't survive re-creation.\n\nCode:\nstruct List: View {\n    @StateObject private var vm = ProductViewModel() // Survives\n    // vs\n    @ObservedObject var vm: ProductViewModel // Doesn't survive\n}\n\nInterview Answer:\nUse @StateObject where object is created.",
+          "color": "#4D96FF"
+        },
+        {
+          "id": 13,
+          "category": "stateManagement",
+          "difficulty": "intermediate",
+          "question": "What is @EnvironmentObject and how is it injected?",
+          "answer": "@EnvironmentObject reads shared ObservableObject. Inject with .environmentObject().\n\nCode:\nclass UserSession: ObservableObject { @Published var username = \"\" }\n.environmentObject(UserSession())\n@EnvironmentObject var session: UserSession\n\nInterview Answer:\nShared object injected at ancestor, read anywhere in tree.",
+          "color": "#56CFE1"
+        },
+        {
+          "id": 14,
+          "category": "stateManagement",
+          "difficulty": "intermediate",
+          "question": "What is @Environment vs @EnvironmentObject?",
+          "answer": "@Environment reads system values. @EnvironmentObject reads custom objects.\n\nCode:\n@Environment(\\.colorScheme) var colorScheme\n@EnvironmentObject var cart: ShoppingCart\n\nInterview Answer:\nSystem config vs app data.",
+          "color": "#48BFE3"
+        },
+        {
+          "id": 15,
+          "category": "stateManagement",
+          "difficulty": "advanced",
+          "question": "What is the @Observable macro (iOS 17+)?",
+          "answer": "@Observable tracks state at property level. Views re-render only for properties they read.\n\nCode:\n@Observable class UserViewModel {\n    var username = \"\"\n    var email = \"\"\n}\n\nInterview Answer:\nMore precise than ObservableObject. No @Published needed.",
+          "color": "#4CC9F0"
+        },
+        {
+          "id": 16,
+          "category": "stateManagement",
+          "difficulty": "advanced",
+          "question": "What is @Bindable (iOS 17+)?",
+          "answer": "@Bindable creates two-way bindings from @Observable objects.\n\nCode:\nstruct EditView: View {\n    @Bindable var model: ProfileModel\n    var body: some View { TextField(\"Name\", text: $model.name) }\n}\n\nInterview Answer:\nUse when you need bindings with @Observable models.",
+          "color": "#06D6A0"
+        },
+        {
+          "id": 17,
+          "category": "stateManagement",
+          "difficulty": "intermediate",
+          "question": "How do you share state between sibling views?",
+          "answer": "Lift @State to parent, pass @Binding to siblings.\n\nCode:\nstruct Parent: View {\n    @State private var color = \"Red\"\n    var body: some View {\n        VStack {\n            Picker(selection: $color) { }\n            Text(\"Selected: \\(color)\")\n        }\n    }\n}\n\nInterview Answer:\nLift state to common parent.",
+          "color": "#2EC4B6"
+        },
+        {
+          "id": 18,
+          "category": "stateManagement",
+          "difficulty": "beginner",
+          "question": "When would you use @AppStorage?",
+          "answer": "@AppStorage wraps UserDefaults. Use for lightweight preferences persisting across launches.\n\nCode:\n@AppStorage(\"isDarkMode\") var isDarkMode = false\n\nInterview Answer:\nDon't use for sensitive or large data.",
+          "color": "#3A86FF"
+        },
+        {
+          "id": 19,
+          "category": "stateManagement",
+          "difficulty": "intermediate",
+          "question": "What is @SceneStorage?",
+          "answer": "@SceneStorage persists per scene/window. Unlike @AppStorage (app-wide).\n\nCode:\n@SceneStorage(\"selectedTab\") var selectedTab = \"home\"\n\nInterview Answer:\nUse for per-window state on iPad.",
+          "color": "#457B9D"
+        },
+        {
+          "id": 20,
+          "category": "stateManagement",
+          "difficulty": "intermediate",
+          "question": "How do you trigger a view update manually in SwiftUI?",
+          "answer": "SwiftUI updates automatically. For non-published properties, call objectWillChange.send().\n\nCode:\nclass Timer: ObservableObject {\n    func tick() {\n        objectWillChange.send()\n        seconds += 1\n    }\n}\n\nInterview Answer:\nDesign state to use proper wrappers when possible.",
+          "color": "#1D3557"
+        }
+      ]
+    },
+    "page_3": {
+      "page": 3,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 21,
+          "category": "navigation",
+          "difficulty": "beginner",
+          "question": "What is the difference between NavigationStack and NavigationView?",
+          "answer": "NavigationView deprecated. NavigationStack has typed paths, deep linking, predictable behavior.\n\nCode:\nNavigationStack {\n    List { NavigationLink(\"Detail\", value: item) }\n    .navigationDestination(for: Item.self) { ItemDetail($0) }\n}\n\nInterview Answer:\nUse NavigationStack in new projects.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 22,
+          "category": "navigation",
+          "difficulty": "intermediate",
+          "question": "How does .navigationDestination(for:) work?",
+          "answer": ".navigationDestination registers destination for data type. Tapping NavigationLink with matching value navigates there.\n\nCode:\nNavigationLink(\"Product\", value: product)\n    .navigationDestination(for: Product.self) { p in ProductDetail(p) }\n\nInterview Answer:\nData-driven navigation. Decouples triggering from destination.",
+          "color": "#9D4EDD"
+        },
+        {
+          "id": 23,
+          "category": "navigation",
+          "difficulty": "advanced",
+          "question": "What is NavigationPath and when do you use it?",
+          "answer": "NavigationPath controls navigation programmatically \u2014 push, pop, deep-link without user taps.\n\nCode:\n@State var path = NavigationPath()\npath.append(item)           // Push\npath = NavigationPath()     // Pop to root\n\nInterview Answer:\nUse for programmatic navigation and deep linking.",
+          "color": "#7B2FBE"
+        },
+        {
+          "id": 24,
+          "category": "navigation",
+          "difficulty": "beginner",
+          "question": "How do you dismiss a presented view in SwiftUI?",
+          "answer": "Use @Environment(\\.dismiss). Call dismiss() to close sheet/cover/nav.\n\nCode:\n@Environment(\\.dismiss) var dismiss\nButton(\"Close\") { dismiss() }\n\nInterview Answer:\nModern, unified way to dismiss any presentation.",
+          "color": "#E040FB"
+        },
+        {
+          "id": 25,
+          "category": "navigation",
+          "difficulty": "intermediate",
+          "question": "What is NavigationSplitView?",
+          "answer": "NavigationSplitView creates adaptive sidebar/detail layout. Multi-column iPad, stack iPhone.\n\nCode:\nNavigationSplitView {\n    Sidebar()\n} detail: {\n    DetailView()\n}\n\nInterview Answer:\nReplaces unpredictable two-column NavigationView.",
+          "color": "#AA00FF"
+        },
+        {
+          "id": 26,
+          "category": "navigation",
+          "difficulty": "beginner",
+          "question": "How do you present a sheet in SwiftUI?",
+          "answer": "Use .sheet(isPresented:) or .sheet(item:). Item-based preferred \u2014 sheet appears when non-nil, dismisses when nil.\n\nCode:\n@State var selected: Item?\nList { item in Button(item.name) { selected = item } }\n    .sheet(item: $selected) { DetailSheet($0) }\n\nInterview Answer:\nItem-based approach is data-driven and cleaner.",
+          "color": "#D500F9"
+        },
+        {
+          "id": 27,
+          "category": "navigation",
+          "difficulty": "beginner",
+          "question": "What is the difference between sheet, fullScreenCover, and popover?",
+          "answer": "sheet: dismissable card. fullScreenCover: immersive. popover: iPad anchored, iPhone sheet.\n\nCode:\n.sheet { FilterView() }\n.fullScreenCover { CameraView() }\n.popover { ColorPicker() }\n\nInterview Answer:\nChoose based on visual weight and dismissal behavior.",
+          "color": "#FF00E4"
+        },
+        {
+          "id": 28,
+          "category": "navigation",
+          "difficulty": "advanced",
+          "question": "How do you implement deep linking in SwiftUI?",
+          "answer": "Use .onOpenURL for URLs and NavigationPath for stack. Parse URL and populate path.\n\nCode:\n@State var path = NavigationPath()\n.onOpenURL { url in\n    if let productId = url.last,\n       let product = find(productId) {\n        path.append(product)\n    }\n}\n\nInterview Answer:\nDeep linking = URL parsing + NavigationPath control.",
+          "color": "#7209B7"
+        },
+        {
+          "id": 29,
+          "category": "navigation",
+          "difficulty": "intermediate",
+          "question": "How do you pass data back from a child view to a parent?",
+          "answer": "@Binding for simple values, callback closure, shared ObservableObject, or update state before dismissing.\n\nCode:\nvar onAdd: (String) -> Void\nButton(\"Add\") { onAdd(name); dismiss() }\n\nInterview Answer:\nCallback closure or Binding most common.",
+          "color": "#560BAD"
+        },
+        {
+          "id": 30,
+          "category": "navigation",
+          "difficulty": "intermediate",
+          "question": "What is the .toolbar modifier?",
+          "answer": ".toolbar is modern API for navigation bar and bottom bar items. Supports multiple placements.\n\nCode:\n.toolbar {\n    ToolbarItem(placement: .navigationBarLeading) { Button(\"Filter\") { } }\n    ToolbarItem(placement: .navigationBarTrailing) { EditButton() }\n}\n\nInterview Answer:\nReplaces deprecated .navigationBarItems.",
+          "color": "#480CA8"
+        }
+      ]
+    },
+    "page_4": {
+      "page": 4,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 31,
+          "category": "animation",
+          "difficulty": "beginner",
+          "question": "What is the difference between implicit and explicit animation?",
+          "answer": "Implicit: .animation(value:) animates when value changes. Explicit: withAnimation { } animates all changes inside block. Explicit gives precise control.\n\nCode:\nRect().frame(height: exp ? 200 : 100).animation(.spring(), value: exp)\nButton { withAnimation { exp.toggle(); opacity.toggle() } }\n\nInterview Answer:\nImplicit for single changes, explicit for coordinated animations.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 32,
+          "category": "animation",
+          "difficulty": "advanced",
+          "question": "How does matchedGeometryEffect work?",
+          "answer": "matchedGeometryEffect links two views with namespace and ID. When one appears and other disappears, hero transition morphs frame and position.\n\nCode:\n@Namespace var ns\nif detail {\n    Image().matchedGeometryEffect(id: \"img\", in: ns).frame(maxWidth: .infinity)\n} else {\n    Image().matchedGeometryEffect(id: \"img\", in: ns).frame(width: 80)\n}\n\nInterview Answer:\nShared element transition. Smooth morph between two view states.",
+          "color": "#FF924C"
+        },
+        {
+          "id": 33,
+          "category": "animation",
+          "difficulty": "beginner",
+          "question": "What are the main Animation types in SwiftUI?",
+          "answer": "Curve-based: .linear, .easeIn, .easeOut, .easeInOut. Physics-based: .spring, .interpolatingSpring. Modify with .delay(), .speed(), .repeatForever().\n\nCode:\n.animation(.spring(response: 0.4, dampingFraction: 0.7), value: isExpanded)\n.animation(.easeOut.speed(2), value: offset)\n.animation(.linear.repeatForever(), value: rotation)\n\nInterview Answer:\nCurve for fixed duration. Spring for natural feel. Modify as needed.",
+          "color": "#F8961E"
+        },
+        {
+          "id": 34,
+          "category": "animation",
+          "difficulty": "intermediate",
+          "question": "How do transitions work in SwiftUI?",
+          "answer": "Transitions define how views enter and exit. Apply .transition() and wrap state in withAnimation. Use .combined() to layer and .asymmetric() for different in/out.\n\nCode:\nif show {\n    Text(\"Alert\")\n        .transition(.move(edge: .top).combined(with: .opacity))\n}\nButton { withAnimation { show.toggle() } }\n\nInterview Answer:\nDefine enter/exit behavior. Wrap state change in withAnimation.",
+          "color": "#F3722C"
+        },
+        {
+          "id": 35,
+          "category": "animation",
+          "difficulty": "advanced",
+          "question": "What is PhaseAnimator (iOS 17+)?",
+          "answer": "PhaseAnimator cycles through phase array automatically, applying different animation between phases. No timer management needed.\n\nCode:\nPhaseAnimator([1.0, 1.3, 1.0]) { scale in\n    Image(systemName: \"heart.fill\").scaleEffect(scale)\n} animation: { .easeInOut(duration: 0.3) }\n\nInterview Answer:\nCycles through phases. Perfect for repeating multi-step animations.",
+          "color": "#FFCA3A"
+        },
+        {
+          "id": 36,
+          "category": "animation",
+          "difficulty": "advanced",
+          "question": "What is KeyframeAnimator (iOS 17+)?",
+          "answer": "KeyframeAnimator drives animations with keyframe tracks for individual properties. Frame-level timing control.\n\nCode:\nKeyframeAnimator(initialValue: AnimValues()) { values in\n    Circle().scaleEffect(values.scale).opacity(values.opacity)\n} keyframes: { _ in\n    KeyframeTrack(\\.scale) {\n        LinearKeyframe(1.0, duration: 0.2)\n        CubicKeyframe(1.5, duration: 0.4)\n    }\n}\n\nInterview Answer:\nPrecise frame-by-frame control for complex animations.",
+          "color": "#8AC926"
+        },
+        {
+          "id": 37,
+          "category": "animation",
+          "difficulty": "intermediate",
+          "question": "How do you respect the Reduce Motion accessibility setting?",
+          "answer": "Read @Environment(\\.accessibilityReduceMotion). Replace slide/scale with .opacity, spring with .easeInOut when enabled. Required for accessibility.\n\nCode:\n@Environment(\\.accessibilityReduceMotion) var reduceMotion\nvar transition: AnyTransition {\n    reduceMotion ? .opacity : .slide\n}\n\nInterview Answer:\nUsers with vestibular disorders can experience nausea. Always respect setting.",
+          "color": "#1982C4"
+        },
+        {
+          "id": 38,
+          "category": "animation",
+          "difficulty": "advanced",
+          "question": "How do you animate a custom Shape?",
+          "answer": "Conform Shape to Animatable and implement animatableData as VectorArithmetic. SwiftUI interpolates between frames, redrawing path each step.\n\nCode:\nstruct Arc: Shape, Animatable {\n    var progress: Double\n    var animatableData: Double { get { progress } set { progress = $0 } }\n    func path(in rect: CGRect) -> Path { /* draws arc */ }\n}\n\nInterview Answer:\nAnimatable trait lets custom shapes morph smoothly.",
+          "color": "#6A4C93"
+        },
+        {
+          "id": 39,
+          "category": "animation",
+          "difficulty": "intermediate",
+          "question": "Why does animation(_:value:) need a value parameter?",
+          "answer": "The value parameter makes animation conditional \u2014 triggers only when that value changes. Without it, old .animation() animated ANY state change, causing unexpected animations.\n\nCode:\nText().opacity(show ? 1 : 0)\n    .animation(.easeOut, value: show) // Only animates when show changes\n\nInterview Answer:\nPrevents unintended animations from unrelated state updates.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 40,
+          "category": "animation",
+          "difficulty": "beginner",
+          "question": "How do you create a looping animation?",
+          "answer": ".repeatForever(autoreverses:) makes animations loop. autoreverses: false for continuous, true for ping-pong. PhaseAnimator better for multi-step loops.\n\nCode:\nImage(systemName: \"arrow.2.circlepath\")\n    .rotationEffect(.degrees(spinning ? 360 : 0))\n    .animation(.linear(duration: 1).repeatForever(autoreverses: false), value: spinning)\n    .onAppear { spinning = true }\n\nInterview Answer:\nAdd .repeatForever() to any Animation for loops.",
+          "color": "#C77DFF"
+        }
+      ]
+    },
+    "page_5": {
+      "page": 5,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 41,
+          "category": "concurrency",
+          "difficulty": "beginner",
+          "question": "How do you perform async work in SwiftUI?",
+          "answer": "Use .task { } \u2014 starts when view appears, cancels when disappears. Automatic lifecycle management.\n\nCode:\nstruct ProductList: View {\n    @State var products: [Product] = []\n    var body: some View {\n        List(products) { Text($0.name) }\n        .task {\n            products = try await ProductService.fetchAll()\n        }\n    }\n}\n\nInterview Answer:\n.task is best for async work in views.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 42,
+          "category": "concurrency",
+          "difficulty": "intermediate",
+          "question": "What is .task(id:) and how does it differ from .task?",
+          "answer": ".task(id:) restarts async block whenever id changes and cancels previous task. Plain .task runs once on appear.\n\nCode:\n.task(id: searchQuery) {\n    results = await search(searchQuery)\n}\n\nInterview Answer:\nUse .task(id:) for reactions to value changes. Natural debounce pattern.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 43,
+          "category": "concurrency",
+          "difficulty": "intermediate",
+          "question": "How do you update UI from a background thread?",
+          "answer": "All state updates must happen on @MainActor. Mark ViewModel or specific methods @MainActor to guarantee main thread execution.\n\nCode:\n@MainActor class ProductViewModel: ObservableObject {\n    @Published var products: [Product] = []\n    func load() async {\n        let data = try await fetch() // Background\n        products = data // @MainActor\n    }\n}\n\nInterview Answer:\nUI updates require main thread. Use @MainActor annotation.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 44,
+          "category": "concurrency",
+          "difficulty": "intermediate",
+          "question": "How does AsyncImage work and what are its limitations?",
+          "answer": "AsyncImage loads image from URL asynchronously. Limitations: no caching \u2014 re-downloads on every view creation. Use Kingfisher or SDWebImageSwiftUI in production.\n\nCode:\nAsyncImage(url: productURL) { phase in\n    switch phase {\n    case .empty: ProgressView()\n    case .success(let image): image.resizable().scaledToFill()\n    case .failure: Image(systemName: \"photo\")\n    @unknown default: EmptyView()\n    }\n}\n\nInterview Answer:\nQuick prototyping only. Add caching for production.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 45,
+          "category": "concurrency",
+          "difficulty": "intermediate",
+          "question": "How do you use Combine with SwiftUI?",
+          "answer": "Use .onReceive(publisher) to subscribe views to Combine publishers. Inside ViewModels, chain operators before assigning to @Published.\n\nCode:\nclass SearchVM: ObservableObject {\n    @Published var results: [Item] = []\n    @Published var query = \"\"\n    private var cancellables = Set<AnyCancellable>()\n    init() {\n        $query\n            .debounce(for: .milliseconds(300), scheduler: RunLoop.main)\n            .sink { self.search($0) }\n            .store(in: &cancellables)\n    }\n}\n\nInterview Answer:\n.onReceive for view subscriptions. Operators in ViewModels.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 46,
+          "category": "concurrency",
+          "difficulty": "advanced",
+          "question": "What is SwiftData and how does it integrate with SwiftUI?",
+          "answer": "SwiftData (iOS 17+) is Apple's Swift-native persistence. Mark models @Model, inject ModelContainer, use @Query in views for auto-updating.\n\nCode:\n@Model final class Task { var title: String; var isDone: Bool }\n@Query var tasks: [Task]\nList(tasks) { Text($0.title) }\n\nInterview Answer:\nModern replacement for Core Data. Auto-syncs views when data changes.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 47,
+          "category": "concurrency",
+          "difficulty": "advanced",
+          "question": "What is @Query in SwiftData?",
+          "answer": "@Query fetches models and keeps views synchronized. Pass predicate and sort descriptor.\n\nCode:\n@Query(filter: #Predicate<Task> { !$0.isDone }, sort: \\.title) var tasks: [Task]\n\nInterview Answer:\nAuto-updating fetch. Views re-render when data changes.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 48,
+          "category": "concurrency",
+          "difficulty": "intermediate",
+          "question": "How do you use Core Data with SwiftUI?",
+          "answer": "Inject NSManagedObjectContext in environment. Use @FetchRequest to declare and observe data. Access context for saves/deletes.\n\nCode:\n@Environment(\\.managedObjectContext) var context\n@FetchRequest(sortDescriptors: [SortDescriptor(\\.title)])\nvar tasks: FetchedResults<CDTask>\n\nInterview Answer:\n@FetchRequest auto-observes data changes.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 49,
+          "category": "concurrency",
+          "difficulty": "intermediate",
+          "question": "How do you debounce a search field in SwiftUI?",
+          "answer": "Combine in ViewModel: $query.debounce().sink { search($0) }. Or async/await: .task(id: query) { Task.sleep(300ms); search(query) }.\n\nCode:\n.task(id: query) {\n    try? await Task.sleep(for: .milliseconds(300))\n    results = await search(query)\n}\n\nInterview Answer:\nAsync approach simpler. Task cancellation provides natural debounce.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 50,
+          "category": "concurrency",
+          "difficulty": "intermediate",
+          "question": "How do you handle errors from async operations?",
+          "answer": "Wrap in do-catch, store error in @State, display with .alert(item:) or inline UI.\n\nCode:\ndo {\n    products = try await ProductAPI.fetch()\n} catch URLError.notConnectedToInternet {\n    errorMessage = \"No internet\"\n} catch { errorMessage = error.localizedDescription }\n.alert(\"Error\", isPresented: $showError, presenting: errorMessage) { _ in\n    Button(\"OK\") { }\n}\n\nInterview Answer:\nCatch specific errors, show user-friendly messages.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_6": {
+      "page": 6,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 51,
+          "category": "uikitInterop",
+          "difficulty": "intermediate",
+          "question": "What is UIViewRepresentable and how do you use it?",
+          "answer": "UIViewRepresentable wraps UIKit UIView for SwiftUI. Implement makeUIView to create, updateUIView to sync state. Use Coordinator for delegates.\n\nCode:\nstruct UITextFieldWrapper: UIViewRepresentable {\n    @Binding var text: String\n    func makeUIView(context: Context) -> UITextField {\n        UITextField()\n    }\n    func updateUIView(_ uiView: UITextField, context: Context) {\n        uiView.text = text\n    }\n}\n\nInterview Answer:\nBridges UIKit views into SwiftUI hierarchy.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 52,
+          "category": "uikitInterop",
+          "difficulty": "intermediate",
+          "question": "What is a Coordinator in UIViewRepresentable?",
+          "answer": "Coordinator is a reference-type object acting as UIView's delegate. Bridges UIKit callbacks back to SwiftUI by updating Bindings.\n\nCode:\nclass Coordinator: NSObject, UITextFieldDelegate {\n    @Binding var text: String\n    func textFieldDidChangeSelection(_ textField: UITextField) {\n        text = textField.text ?? \"\"\n    }\n}\nfunc makeCoordinator() -> Coordinator { Coordinator(text: $text) }\n\nInterview Answer:\nCoordinator bridges UIKit callbacks to SwiftUI state.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 53,
+          "category": "uikitInterop",
+          "difficulty": "intermediate",
+          "question": "How do you embed a SwiftUI view in UIKit?",
+          "answer": "Use UIHostingController(rootView:). Add as child view controller. This enables incremental SwiftUI adoption in UIKit apps.\n\nCode:\nlet swiftUIView = ProfileView()\nlet hostingVC = UIHostingController(rootView: swiftUIView)\naddChild(hostingVC)\nview.addSubview(hostingVC.view)\nhostingVC.didMove(toParent: self)\n\nInterview Answer:\nUIHostingController bridges SwiftUI into UIKit.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 54,
+          "category": "uikitInterop",
+          "difficulty": "intermediate",
+          "question": "What is UIViewControllerRepresentable?",
+          "answer": "UIViewControllerRepresentable wraps UIViewController for SwiftUI. Implement makeUIViewController and updateUIViewController. Use for UIImagePickerController, camera, etc.\n\nCode:\nstruct ImagePickerView: UIViewControllerRepresentable {\n    func makeUIViewController(context: Context) -> UIImagePickerController {\n        UIImagePickerController()\n    }\n    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) { }\n}\n\nInterview Answer:\nWraps UIKit controllers for use in SwiftUI.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 55,
+          "category": "uikitInterop",
+          "difficulty": "advanced",
+          "question": "When would you choose UIKit over SwiftUI for a component?",
+          "answer": "UIKit when: complex text rendering, video/camera, custom collection layouts, performance-critical animations, third-party UIKit SDKs not available in SwiftUI.\n\nCode:\n// Use UIKit for rich text\nstruct RichTextEditor: UIViewRepresentable {\n    func makeUIView(context: Context) -> UITextView {\n        let tv = UITextView()\n        tv.allowsEditingTextAttributes = true\n        return tv\n    }\n}\n\nInterview Answer:\nUIKit when SwiftUI can't handle the requirement.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 56,
+          "category": "uikitInterop",
+          "difficulty": "advanced",
+          "question": "How do you use PHPickerViewController in SwiftUI?",
+          "answer": "Wrap PHPickerViewController in UIViewControllerRepresentable. Coordinator implements PHPickerViewControllerDelegate. Load images from NSItemProvider.\n\nCode:\nstruct PhotoPicker: UIViewControllerRepresentable {\n    @Binding var image: UIImage?\n    func makeUIViewController(context: Context) -> PHPickerViewController {\n        var config = PHPickerConfiguration()\n        config.selectionLimit = 1\n        let picker = PHPickerViewController(configuration: config)\n        picker.delegate = context.coordinator\n        return picker\n    }\n    func makeCoordinator() -> Coordinator { Coordinator($image) }\n}\n\nInterview Answer:\nPHPickerViewController modern photo selection API.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 57,
+          "category": "uikitInterop",
+          "difficulty": "advanced",
+          "question": "How do you size a UIHostingController correctly inside UIKit?",
+          "answer": "Use sizeThatFits(in:) or set sizingOptions = .intrinsicContentSize (iOS 16+).\n\nCode:\nlet size = hostingVC.sizeThatFits(in: view.bounds.size)\nhostingVC.view.frame = CGRect(origin: .zero, size: size)\n\nInterview Answer:\nManual sizing needed \u2014 SwiftUI views use intrinsic sizes.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 58,
+          "category": "uikitInterop",
+          "difficulty": "beginner",
+          "question": "What are the best practices for UIKit-SwiftUI interop?",
+          "answer": "Keep bridge layer thin. Use Representable protocols. Avoid circular dependencies. Test interop carefully. Document UIKit assumptions clearly.\n\nCode:\n// Good: Clean bridge\nstruct MapViewBridge: UIViewRepresentable {\n    let location: CLLocationCoordinate2D\n    func makeUIView(context: Context) -> MKMapView { MKMapView() }\n    func updateUIView(_ uiView: MKMapView, context: Context) { }\n}\n\nInterview Answer:\nKeep bridges minimal and testable.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 59,
+          "category": "uikitInterop",
+          "difficulty": "intermediate",
+          "question": "How do you handle view lifecycle in UIViewRepresentable?",
+          "answer": "makeUIView creates view. updateUIView syncs state. Coordinator handles side effects. Use UIView(frame:) or nib-based initialization.\n\nCode:\nfunc makeUIView(context: Context) -> UITextField {\n    let tf = UITextField(frame: .zero)\n    tf.delegate = context.coordinator\n    return tf\n}\nfunc updateUIView(_ uiView: UITextField, context: Context) {\n    uiView.text = text\n}\n\nInterview Answer:\nmakeUIView initializes once. updateUIView syncs on every render.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 60,
+          "category": "uikitInterop",
+          "difficulty": "intermediate",
+          "question": "What is NSViewRepresentable (macOS)?",
+          "answer": "NSViewRepresentable is macOS equivalent of UIViewRepresentable. Wraps NSView for SwiftUI on Mac.\n\nCode:\nstruct NSViewBridge: NSViewRepresentable {\n    func makeNSView(context: Context) -> NSView { NSView() }\n    func updateNSView(_ nsView: NSView, context: Context) { }\n}\n\nInterview Answer:\nFor Mac \u2014 same pattern as iOS UIViewRepresentable.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_7": {
+      "page": 7,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 61,
+          "category": "architecture",
+          "difficulty": "beginner",
+          "question": "How do you implement MVVM in SwiftUI?",
+          "answer": "View owns @StateObject ViewModel. ViewModel is ObservableObject or @Observable with @Published properties. View calls ViewModel functions. ViewModel has no View reference.\n\nCode:\n@MainActor class ProductVM: ObservableObject {\n    @Published var products: [Product] = []\n    func load() async { products = try await ProductAPI.fetch() }\n}\nstruct ProductList: View {\n    @StateObject var vm = ProductVM()\n    var body: some View { List(vm.products) { Text($0.name) } }\n}\n\nInterview Answer:\nView owns ViewModel. ViewModel has no View reference. Clean separation.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 62,
+          "category": "architecture",
+          "difficulty": "advanced",
+          "question": "What are the tradeoffs between MVVM and TCA in SwiftUI?",
+          "answer": "MVVM: simple, natural for SwiftUI, flexible. TCA: strict unidirectional flow, highly testable, complex, steep learning curve.\n\nCode:\n// MVVM: ViewModel with @Published\n@Published var products: [Product] = []\nfunc load() { products = try await fetch() }\n\n// TCA: Store, Reducer, Action, State\nenum Action { case loadProducts, productsLoaded([Product]) }\nfunc reduce(into state: inout State, action: Action) -> Effect<Action> { }\n\nInterview Answer:\nMVVM for most apps. TCA for complex state, team size, testability needs.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 63,
+          "category": "architecture",
+          "difficulty": "intermediate",
+          "question": "How do you unit test SwiftUI view models?",
+          "answer": "ViewModels are plain Swift \u2014 test normally. Inject mock dependencies via protocols. Assert on @Published values using expectations. Mark async methods @MainActor.\n\nCode:\n@MainActor func testLogin() async {\n    let mock = MockAuthService(shouldSucceed: true)\n    let vm = LoginVM(authService: mock)\n    await vm.login(\"test@test.com\", \"pwd\")\n    XCTAssertNotNil(vm.user)\n}\n\nInterview Answer:\nViewModels are testable. Inject mock dependencies.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 64,
+          "category": "architecture",
+          "difficulty": "intermediate",
+          "question": "What is dependency injection in a SwiftUI context?",
+          "answer": "Provide dependencies from outside rather than creating internally. Init injection most testable. Custom EnvironmentKey best for deep hierarchies.\n\nCode:\nprotocol ProductService {\n    func fetchProducts() async throws -> [Product]\n}\nclass ProductVM: ObservableObject {\n    init(service: ProductService = LiveProductService()) {\n        self.service = service\n    }\n}\n\nInterview Answer:\nInject dependencies. Avoid singletons. Enables testing.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 65,
+          "category": "architecture",
+          "difficulty": "advanced",
+          "question": "What is a custom EnvironmentKey?",
+          "answer": "Custom EnvironmentKey injects services or values into SwiftUI tree. Define key, extend EnvironmentValues, inject with .environment(), read with @Environment().\n\nCode:\nstruct AnalyticsKey: EnvironmentKey {\n    static let defaultValue: AnalyticsService = NoOpAnalytics()\n}\nextension EnvironmentValues {\n    var analytics: AnalyticsService {\n        get { self[AnalyticsKey.self] }\n        set { self[AnalyticsKey.self] = newValue }\n    }\n}\n@Environment(\\.analytics) var analytics\n\nInterview Answer:\nInjects services without prop drilling.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 66,
+          "category": "architecture",
+          "difficulty": "advanced",
+          "question": "How do you handle navigation in MVVM cleanly?",
+          "answer": "Keep navigation state in ViewModel. Expose @Published route and view observes with .navigationDestination or .sheet(item:).\n\nCode:\nclass LoginVM: ObservableObject {\n    @Published var route: Route?\n    func loginSucceeded() {\n        route = .home\n    }\n}\nstruct LoginView: View {\n    @StateObject var vm = LoginVM()\n    var body: some View {\n        LoginForm(vm: vm)\n        .navigationDestination(item: $vm.route) { route in\n            HomeView()\n        }\n    }\n}\n\nInterview Answer:\nNavigation state in ViewModel, fully testable.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 67,
+          "category": "architecture",
+          "difficulty": "advanced",
+          "question": "How do you structure a large SwiftUI app?",
+          "answer": "Feature-based modules with Views, ViewModels, Models. Swift Package Manager for modularization. Share common utilities as separate packages.\n\nCode:\n// Structure:\nFeatures/\n  ProductCatalog/\n    Views/\n    ViewModels/\n    Models/\n  Checkout/\n  UserProfile/\nShared/\n  Networking/\n  DesignSystem/\n\nInterview Answer:\nFeature-based structure. Separate packages for shared code.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 68,
+          "category": "architecture",
+          "difficulty": "advanced",
+          "question": "What is the Repository pattern in SwiftUI?",
+          "answer": "Repository abstracts all data sources (network, cache, database) behind protocol. ViewModel depends on protocol, not implementation.\n\nCode:\nprotocol ProductRepository {\n    func fetchProducts() async throws -> [Product]\n}\nclass ProductRepositoryImpl: ProductRepository {\n    // Handles network, cache, database\n}\nclass ProductVM: ObservableObject {\n    private let repo: ProductRepository\n    // Depends on protocol\n}\n\nInterview Answer:\nRepository enables easy mocking and implementation swapping.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 69,
+          "category": "architecture",
+          "difficulty": "advanced",
+          "question": "How do you implement feature flags in SwiftUI?",
+          "answer": "@Observable or ObservableObject class injected via EnvironmentObject. Views read flags conditionally show UI. Flags from remote config or local.\n\nCode:\n@Observable class FeatureFlags {\n    var isNewCheckoutEnabled = false\n}\n.environment(FeatureFlags())\n\nstruct CheckoutView: View {\n    @Environment(FeatureFlags.self) var flags\n    var body: some View {\n        if flags.isNewCheckoutEnabled {\n            NewCheckout()\n        } else {\n            LegacyCheckout()\n        }\n    }\n}\n\nInterview Answer:\nFeature flags enable safe rollout and A/B testing.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 70,
+          "category": "architecture",
+          "difficulty": "advanced",
+          "question": "How do you handle multiple environments (dev/staging/prod)?",
+          "answer": "Use Xcode schemes with different Info.plist values or build flags. Inject environment-specific Config at app start.\n\nCode:\nstruct Config {\n    let baseURL: URL\n    let analyticsEnabled: Bool\n    #if DEBUG\n    static let current = Config(\n        baseURL: URL(string: \"https://dev-api.myapp.com\")!,\n        analyticsEnabled: false\n    )\n    #endif\n}\n\nInterview Answer:\nMultiple schemes with environment-specific Config.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_8": {
+      "page": 8,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 71,
+          "category": "performance",
+          "difficulty": "intermediate",
+          "question": "How do you profile SwiftUI performance?",
+          "answer": "Use Xcode Instruments SwiftUI template. Shows body call counts, diffing time, render time. Add Self._printChanges() to debug re-renders. Hangs instrument for main-thread blocks.\n\nCode:\nvar body: some View {\n    let _ = Self._printChanges()\n    // Logs what triggered re-render\n    Text(\"Content\")\n}\n\nInterview Answer:\nInstruments shows where time is spent. _printChanges() shows dependencies.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 72,
+          "category": "performance",
+          "difficulty": "intermediate",
+          "question": "How do you prevent unnecessary view re-renders?",
+          "answer": "Keep @State local. Split views into focused components. Pass minimal data (name, not User). Don't mix unrelated state in ObservableObject.\n\nCode:\n// BAD: entire parent re-renders\nstruct Parent: View {\n    @StateObject var vm: DashboardVM // 10 @Published properties\n    var body: some View {\n        Header(title: vm.title)   // Re-renders on ANY change\n        Chart(data: vm.data)      // Re-renders on ANY change\n    }\n}\n\n// GOOD: split into focused views\nstruct Header: View {\n    let title: String // Only changes when title changes\n}\n\nInterview Answer:\nKeep state local and split views into focused components.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 73,
+          "category": "performance",
+          "difficulty": "advanced",
+          "question": "What is the performance cost of AnyView?",
+          "answer": "AnyView erases type, breaking static diffing. SwiftUI must tear down and rebuild wrapped view on every render, even if unchanged.\n\nCode:\n// BAD: type erasure breaks diffing\nfunc makeView() -> AnyView {\n    if condition { return AnyView(ViewA()) }\n    return AnyView(ViewB())\n}\n\n// GOOD: concrete types preserved\n@ViewBuilder func makeView() -> some View {\n    if condition { ViewA() }\n    else { ViewB() }\n}\n\nInterview Answer:\nAnyView breaks diffing. Use @ViewBuilder, if/else, or generics.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 74,
+          "category": "performance",
+          "difficulty": "beginner",
+          "question": "When should you use LazyVStack vs VStack?",
+          "answer": "LazyVStack inside ScrollView for many items \u2014 creates views on demand. VStack for short bounded content \u2014 less overhead.\n\nCode:\n// Settings (few items): use VStack\nVStack { SettingsRow(...); SettingsRow(...) }\n\n// Product catalog (500 items): use LazyVStack\nScrollView {\n    LazyVStack {\n        ForEach(products) { ProductCard($0) }\n    }\n}\n\nInterview Answer:\nLazy for long lists. Regular for short content.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 75,
+          "category": "performance",
+          "difficulty": "intermediate",
+          "question": "How do you optimize List with complex row views?",
+          "answer": "Extract rows into separate View structs. Make Equatable and use .equatable(). Pre-process in ViewModel. Use stable IDs.\n\nCode:\nstruct ProductRow: View, Equatable {\n    let name: String\n    let price: String // Pre-formatted\n    static func == (lhs: ProductRow, rhs: ProductRow) -> Bool {\n        lhs.name == rhs.name && lhs.price == rhs.price\n    }\n}\n\nList(products) { p in\n    ProductRow(name: p.name, price: p.displayPrice).equatable()\n}\n\nInterview Answer:\nExtract rows, add Equatable, pre-format data.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 76,
+          "category": "performance",
+          "difficulty": "intermediate",
+          "question": "How do images affect performance and how do you fix it?",
+          "answer": "Large images decoded on main thread cause jank. Use .resizable() + .scaledToFit with explicit frame. Use Kingfisher/SDWebImage for caching. Generate thumbnails.\n\nCode:\n// BAD: no caching, large image\nAsyncImage(url: productURL)\n    .frame(width: 80, height: 80)\n\n// GOOD: cached, downsampled\nKFImage(productURL)\n    .setProcessor(DownsamplingImageProcessor(size: CGSize(width: 80, height: 80)))\n    .resizable().scaledToFill()\n    .frame(width: 80, height: 80)\n\nInterview Answer:\nCache images and downsample for list views.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 77,
+          "category": "performance",
+          "difficulty": "intermediate",
+          "question": "What does Self._printChanges() do?",
+          "answer": "Debugging tool printing which dependency triggered body call. Shows property name and old/new values. Debug only, no Release output.\n\nCode:\nvar body: some View {\n    let _ = Self._printChanges()\n    // Prints which @State/@Environment changed\n    Text(\"Content\")\n}\n\nInterview Answer:\nTemporary debugging. Reveals unexpected dependencies causing re-renders.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 78,
+          "category": "performance",
+          "difficulty": "advanced",
+          "question": "How do you handle heavy computation without blocking the UI?",
+          "answer": "Move work off main thread using Task.detached or async let. Return results to @MainActor for state updates.\n\nCode:\n@MainActor class VM: ObservableObject {\n    func process(_ data: [RawItem]) async {\n        let processed = await Task.detached(priority: .userInitiated) {\n            data.map { processItem($0) }\n        }.value\n        self.items = processed // @MainActor\n    }\n}\n\nInterview Answer:\nDetach from main thread for CPU work.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 79,
+          "category": "performance",
+          "difficulty": "intermediate",
+          "question": "What is drawingGroup() and when should you use it?",
+          "answer": "drawingGroup() composites view into single Metal-backed texture, reducing compositing overhead. Use for many overlapping transparent views. Trade-off: loses per-layer effects.\n\nCode:\nForEach(particles) { p in\n    Circle().fill(p.color).opacity(p.opacity)\n}\n.drawingGroup() // Flatten into one texture\n\nInterview Answer:\nFlattens layer hierarchy for performance. Use when profiling shows compositing is bottleneck.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 80,
+          "category": "performance",
+          "difficulty": "intermediate",
+          "question": "What role does Equatable play in SwiftUI performance?",
+          "answer": "If view conforms to Equatable, SwiftUI skips re-render when inputs unchanged. Use .equatable() modifier. Only add when profiling shows benefit.\n\nCode:\nstruct ProductCard: View, Equatable {\n    let product: Product\n    static func == (lhs: ProductCard, rhs: ProductCard) -> Bool {\n        lhs.product.id == rhs.product.id &&\n        lhs.product.price == rhs.product.price\n    }\n}\n\nList(products) { ProductCard(product: $0).equatable() }\n\nInterview Answer:\nEquatable skips re-renders for identical inputs. Comparison cost vs render cost.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_9": {
+      "page": 9,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 81,
+          "category": "accessibility",
+          "difficulty": "beginner",
+          "question": "How do you make a SwiftUI view accessible?",
+          "answer": "Apply accessibility modifiers: accessibilityLabel, accessibilityHint, accessibilityValue, accessibilityHidden. Merge child elements with .combine.\n\nCode:\nButton { addToCart() } label: {\n    Image(systemName: \"cart.badge.plus\")\n}\n.accessibilityLabel(\"Add to cart\")\n.accessibilityHint(\"Double tap to add to your cart\")\n\nImage(\"background\")\n    .accessibilityHidden(true) // Decorative\n\nInterview Answer:\nLabel what, hint what does, hide decorative.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 82,
+          "category": "accessibility",
+          "difficulty": "beginner",
+          "question": "How do you support Dynamic Type in SwiftUI?",
+          "answer": "Use semantic font styles (.body, .headline, .caption) that scale automatically. For custom sizes, use @ScaledMetric.\n\nCode:\nText(\"Title\").font(.headline) // Scales automatically\nText(\"Price\").font(.system(size: 17)) // WRONG: fixed size\n\n@ScaledMetric(relativeTo: .caption) var badgeSize = 24.0\n\nInterview Answer:\nSemantic fonts scale automatically. Fixed sizes fail accessibility.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 83,
+          "category": "accessibility",
+          "difficulty": "intermediate",
+          "question": "What is .accessibilityAction and when is it needed?",
+          "answer": ".accessibilityAction(named:) adds custom VoiceOver actions for gestures users can't perform \u2014 swipe, long-press, 3D touch.\n\nCode:\nButton(action: delete) {\n    Label(\"Delete\", systemImage: \"trash\")\n}\n.accessibilityAction(named: \"Delete\") { delete() }\n\nInterview Answer:\nAdds actions to VoiceOver Actions rotor for gesture-based features.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 84,
+          "category": "accessibility",
+          "difficulty": "beginner",
+          "question": "How do you support Dark Mode in SwiftUI?",
+          "answer": "Use semantic colors (.primary, .secondary, .systemBackground) and asset catalog colors with Light/Dark variants. Never hardcode hex.\n\nCode:\nText(\"Price\")\n    .foregroundColor(.primary) // Black light, white dark\nRectangle()\n    .fill(Color(\"BrandPrimary\")) // Define in Assets with variants\n\nInterview Answer:\nSemantic colors adapt automatically. Asset catalog variants for custom colors.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 85,
+          "category": "accessibility",
+          "difficulty": "intermediate",
+          "question": "What is the `.searchable` modifier?",
+          "answer": ".searchable adds native search bar to NavigationStack. Bound text updates as user types. Use .searchSuggestions and .onSubmit.\n\nCode:\nstruct ProductList: View {\n    @State var searchText = \"\"\n    var body: some View {\n        NavigationStack {\n            List(filteredProducts) { Text($0.name) }\n            .searchable(text: $searchText, prompt: \"Search\")\n            .searchSuggestions { ForEach(suggestions) { Suggestion($0) } }\n        }\n    }\n}\n\nInterview Answer:\nNative search with platform behavior.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 86,
+          "category": "accessibility",
+          "difficulty": "intermediate",
+          "question": "How do you implement drag and drop in SwiftUI?",
+          "answer": "iOS 16+: .draggable() and .dropDestination(). List reordering: .onMove with EditButton. Older: .onDrag and .onDrop.\n\nCode:\nText(\"Drag me\").draggable(item)\n\nList { }\n    .dropDestination(for: Item.self) { dropped, _ in\n        items.append(contentsOf: dropped)\n        return true\n    }\n    .onMove { items.move(fromOffsets: $0, toOffset: $1) }\n    .toolbar { EditButton() }\n\nInterview Answer:\n.draggable and .dropDestination for modern drag and drop.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 87,
+          "category": "accessibility",
+          "difficulty": "advanced",
+          "question": "What is Canvas in SwiftUI and when do you use it?",
+          "answer": "Canvas provides 2D drawing context for high-performance custom drawing. Unlike compositing many Views, Canvas renders into single layer. Use for particles, charts, games.\n\nCode:\nCanvas { context, size in\n    for particle in particles {\n        var path = Path()\n        path.addEllipse(in: CGRect(\n            x: particle.x, y: particle.y,\n            width: particle.size, height: particle.size\n        ))\n        context.fill(path, with: .color(particle.color))\n    }\n}\n\nInterview Answer:\nHigh-performance rendering. Use when View compositing too slow.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 88,
+          "category": "accessibility",
+          "difficulty": "beginner",
+          "question": "How do you share content from SwiftUI using the Share Sheet?",
+          "answer": "ShareLink (iOS 16+) presents native share sheet. Pass Transferable content \u2014 text, URL, image, custom type.\n\nCode:\nShareLink(item: URL(string: \"https://myapp.com\")!) {\n    Label(\"Share\", systemImage: \"square.and.arrow.up\")\n}\n\nShareLink(\n    item: product.shareURL,\n    subject: Text(product.name),\n    message: Text(\"Check this out!\")\n)\n\nInterview Answer:\nShareLink handles system share sheet automatically.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 89,
+          "category": "accessibility",
+          "difficulty": "advanced",
+          "question": "What is drawingGroup() compositing?",
+          "answer": "drawingGroup() flattens view hierarchy into single Metal texture, reducing compositing overhead for many overlapping semi-transparent views.\n\nCode:\nZStack {\n    ForEach(0..<20) { i in\n        RotatingPetal(angle: Double(i) * 18)\n    }\n}\n.drawingGroup() // Flatten into one GPU texture\n\nInterview Answer:\nFlattens layers for performance. Disables per-layer effects.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 90,
+          "category": "accessibility",
+          "difficulty": "intermediate",
+          "question": "How do you handle localization in SwiftUI?",
+          "answer": "SwiftUI Text automatically treats literals as LocalizedStringKey. Use .strings files. Use String(localized:) for dynamic strings. Use .leading/.trailing for RTL support.\n\nCode:\nText(\"welcome_message\") // Looks up in Localizable.strings\nText(\"Continue\") // Auto-localized\nText(String(localized: \"items \\(count)\"))\n\nHStack { Image(...); Text(...); Spacer() }\n    .multilineTextAlignment(.leading) // RTL-safe\n\nInterview Answer:\nText auto-localizes. Use .leading instead of .left for RTL.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_10": {
+      "page": 10,
+      "page_size": 10,
+      "data": []
+    }
+  }
+}

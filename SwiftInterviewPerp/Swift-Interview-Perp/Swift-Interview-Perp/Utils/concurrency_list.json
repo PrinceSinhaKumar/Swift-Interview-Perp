@@ -1,0 +1,883 @@
+{
+  "metadata": {
+    "total_items": 100,
+    "total_pages": 10,
+    "page_size": 10,
+    "topic": "iOS Concurrency",
+    "categories": [
+      "gcd_fundamentals",
+      "gcd_advanced",
+      "operation_queue",
+      "swift_concurrency",
+      "actors",
+      "tricky_questions"
+    ],
+    "difficulties": [
+      "beginner",
+      "intermediate",
+      "advanced"
+    ]
+  },
+  "pages": {
+    "page_1": {
+      "page": 1,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 1,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What is GCD (Grand Central Dispatch)?",
+          "answer": "GCD is Apple's low-level API for managing concurrent code execution on multicore hardware. It abstracts away thread management so you work with queues instead of threads directly.\n\nInstead of manually creating and managing threads, you submit tasks (blocks/closures) to dispatch queues and GCD handles the thread pool behind the scenes.\n\nReal Project Example:\nIn an e-commerce app, when the user taps 'Load Products', you dispatch the API call to a background queue. When the response arrives, you dispatch the UI update back to the main queue. GCD manages all the threading for you.\n\nInterview Answer:\nGCD is Apple's concurrency framework that allows you to execute tasks asynchronously using queues. It manages a thread pool internally, so developers focus on what work to do and when, not on creating or managing threads.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 2,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What is a Dispatch Queue?",
+          "answer": "A Dispatch Queue is a queue that manages the execution of tasks. Tasks are executed in the order they are added (FIFO - First In, First Out).\n\nThere are two types:\n1. Serial Queue – executes one task at a time\n2. Concurrent Queue – executes multiple tasks at the same time\n\nReal Project Example:\nIn a messaging app, a serial queue ensures chat messages are saved to the database one at a time in order. A concurrent queue handles downloading multiple chat images simultaneously.\n\nInterview Answer:\nA Dispatch Queue is a FIFO queue where you submit tasks. Serial queues run tasks one by one. Concurrent queues run multiple tasks simultaneously. GCD manages the underlying threads.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 3,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What is the Main Queue?",
+          "answer": "The Main Queue is a special serial queue that runs on the main thread. All UI updates must happen on the main queue.\n\nIt is accessed via DispatchQueue.main.\n\nReal Project Example:\nAfter fetching user data from an API on a background queue, you switch to the main queue to update labels, reload a table view, or show/hide a loading indicator.\n\nCode:\nDispatchQueue.main.async {\n    self.titleLabel.text = user.name\n    self.tableView.reloadData()\n}\n\nInterview Answer:\nThe Main Queue is a serial queue bound to the main thread. Since UIKit and SwiftUI are not thread-safe, all UI updates must be dispatched to the main queue to avoid crashes and visual inconsistencies.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 4,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What is a Serial Queue?",
+          "answer": "A Serial Queue executes tasks one at a time, in the order they were added. The next task starts only after the previous one finishes.\n\nReal Project Example:\nIn a banking app, writing transactions to a local database uses a serial queue to ensure data integrity. If two transactions were written at the same time (concurrently), data corruption could occur.\n\nCode:\nlet serialQueue = DispatchQueue(label: \"com.app.serialQueue\")\nserialQueue.async { print(\"Task 1\") }\nserialQueue.async { print(\"Task 2\") }\n// Output always: Task 1, then Task 2\n\nInterview Answer:\nA serial queue guarantees tasks execute one at a time in FIFO order. This is useful when task order matters or when protecting a shared resource from concurrent access.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 5,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What is a Concurrent Queue?",
+          "answer": "A Concurrent Queue allows multiple tasks to run at the same time. Tasks start in FIFO order but can complete in any order.\n\nReal Project Example:\nIn a photo gallery app, you need to download 20 images. Using a concurrent queue, multiple images download at the same time instead of one by one, making the app much faster.\n\nCode:\nlet concurrentQueue = DispatchQueue(label: \"com.app.concurrent\", attributes: .concurrent)\nconcurrentQueue.async { downloadImage(url1) }\nconcurrentQueue.async { downloadImage(url2) }\n// Both downloads happen simultaneously\n\nInterview Answer:\nA concurrent queue runs multiple tasks in parallel. Task start order is FIFO but completion order varies based on task duration and system resources.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 6,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What is async vs sync in GCD?",
+          "answer": "async (asynchronous): Submits a task and immediately returns. The caller does not wait for the task to finish.\n\nsync (synchronous): Submits a task and blocks the current thread until the task completes.\n\nReal Project Example:\nIn a social media app:\n- Use async when loading the feed from a server (don't block the UI)\n- Use sync when reading a config file that must be loaded before anything else runs (but only on background threads)\n\nCode:\nDispatchQueue.global().async {\n    // Runs in background, caller continues immediately\n    let data = fetchData()\n}\n\nDispatchQueue.global().sync {\n    // Caller BLOCKS here until fetchData() completes\n    let data = fetchData()\n}\n\nInterview Answer:\nasync submits work without blocking the caller. sync blocks the calling thread until the task finishes. Never call sync on the main queue from the main thread — it causes a deadlock.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 7,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What are Global Queues (QoS)?",
+          "answer": "Global queues are system-provided concurrent queues with different Quality of Service (QoS) levels that tell the system how important a task is.\n\nQoS Levels (highest to lowest priority):\n1. .userInteractive – animations, UI updates\n2. .userInitiated – user-triggered actions (button tap → load data)\n3. .default – general background work\n4. .utility – long-running tasks, progress indicators\n5. .background – prefetching, backups, indexing\n6. .unspecified – lowest priority\n\nReal Project Example:\nDownloading a thumbnail the user just tapped → .userInitiated\nPre-fetching next page content → .background\n\nInterview Answer:\nGlobal queues are system concurrent queues with QoS priorities. Setting the correct QoS ensures critical tasks get CPU priority while background tasks don't impact app responsiveness.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 8,
+          "category": "gcd_fundamentals",
+          "difficulty": "intermediate",
+          "question": "What is a Deadlock in GCD?",
+          "answer": "A Deadlock occurs when two tasks are waiting for each other to complete, causing both to block forever. The most common GCD deadlock is calling sync on the current queue.\n\nClassic Example:\nDispatchQueue.main.sync {\n    // DEADLOCK! Main thread is waiting for itself\n    print(\"This never runs\")\n}\n\nWhy? The main thread is blocked waiting for the sync block to finish. But the sync block can't start because it needs the main thread, which is blocked. They wait for each other forever.\n\nReal Project Example:\nA developer tries to use DispatchQueue.main.sync inside a viewDidLoad method — the app freezes immediately.\n\nInterview Answer:\nA deadlock in GCD typically happens when you call sync on the same queue you're already running on. The queue blocks waiting for itself, causing the app to freeze. Always use async when dispatching to the current queue.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 9,
+          "category": "gcd_fundamentals",
+          "difficulty": "intermediate",
+          "question": "What is a Race Condition?",
+          "answer": "A Race Condition occurs when two or more threads access and modify shared data at the same time, leading to unpredictable or corrupted results.\n\nExample:\nvar count = 0\nconcurrentQueue.async { count += 1 }\nconcurrentQueue.async { count += 1 }\n// count might be 1 instead of 2 due to race condition\n\nWhy? Both threads read count as 0 simultaneously, both add 1, and both write 1 back. One increment is lost.\n\nReal Project Example:\nIn a ticket booking app, two users simultaneously book the last seat. Without synchronization, both might succeed, causing double-booking.\n\nSolution: Use a serial queue, DispatchSemaphore, or NSLock to synchronize access.\n\nInterview Answer:\nA race condition happens when concurrent threads read and write shared state simultaneously without synchronization. Solutions include serial queues, locks, semaphores, or Swift actors.",
+          "color": "#FAA307"
+        },
+        {
+          "id": 10,
+          "category": "gcd_fundamentals",
+          "difficulty": "intermediate",
+          "question": "What is DispatchGroup?",
+          "answer": "DispatchGroup lets you group multiple tasks and get notified when all of them complete.\n\nCode:\nlet group = DispatchGroup()\n\ngroup.enter()\nfetchUserData { group.leave() }\n\ngroup.enter()\nfetchProducts { group.leave() }\n\ngroup.notify(queue: .main) {\n    print(\"All data loaded!\")\n    self.reloadUI()\n}\n\nReal Project Example:\nA dashboard screen needs to load user profile, recent orders, and notifications simultaneously. DispatchGroup waits for all three API calls to finish before showing the dashboard.\n\nInterview Answer:\nDispatchGroup tracks a group of tasks and fires a completion block when all tasks finish. Use enter() before starting each task and leave() in each completion handler. notify() or wait() signals completion.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_2": {
+      "page": 2,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 11,
+          "category": "gcd_fundamentals",
+          "difficulty": "intermediate",
+          "question": "What is DispatchSemaphore?",
+          "answer": "A DispatchSemaphore controls access to a resource by limiting how many threads can access it simultaneously.\n\nIt has two operations:\n- wait() – decrements the count; blocks if count is 0\n- signal() – increments the count; unblocks a waiting thread\n\nCode:\nlet semaphore = DispatchSemaphore(value: 1) // Only 1 thread at a time\n\nDispatchQueue.global().async {\n    semaphore.wait()\n    // Critical section\n    updateSharedData()\n    semaphore.signal()\n}\n\nReal Project Example:\nIn a file upload manager, limit simultaneous uploads to 3 at a time using DispatchSemaphore(value: 3) to avoid network overload.\n\nInterview Answer:\nDispatchSemaphore limits concurrent access to a resource. A value of 1 creates a mutex (mutual exclusion). Use it to prevent race conditions or throttle concurrent operations.",
+          "color": "#FF6B6B"
+        },
+        {
+          "id": 12,
+          "category": "gcd_fundamentals",
+          "difficulty": "intermediate",
+          "question": "What is DispatchWorkItem?",
+          "answer": "DispatchWorkItem wraps a task in an object so you can cancel it, notify on completion, or reuse it.\n\nCode:\nlet workItem = DispatchWorkItem {\n    print(\"Doing heavy work\")\n}\n\nDispatchQueue.global().async(execute: workItem)\n\n// Cancel before it executes\nworkItem.cancel()\n\nReal Project Example:\nIn a search bar, as the user types, you create a DispatchWorkItem for the API call. When the user types the next character, you cancel the previous work item and create a new one — avoiding unnecessary API calls.\n\nInterview Answer:\nDispatchWorkItem encapsulates a task. It supports cancellation and chaining via notify(). It's ideal for debouncing tasks like live search or avoiding redundant network requests.",
+          "color": "#FF8E53"
+        },
+        {
+          "id": 13,
+          "category": "gcd_advanced",
+          "difficulty": "intermediate",
+          "question": "What is the Readers-Writers Problem and how does GCD solve it?",
+          "answer": "The Readers-Writers Problem: Multiple readers can safely read shared data simultaneously, but writers need exclusive access — no other reader or writer should run during a write.\n\nGCD solves this elegantly using a concurrent queue + barrier flag.\n\nCode:\nlet queue = DispatchQueue(label: \"com.app.rw\", attributes: .concurrent)\n\n// READ: Concurrent, many readers at once\nqueue.async {\n    let value = sharedData\n}\n\n// WRITE: Exclusive, blocks all others\nqueue.async(flags: .barrier) {\n    sharedData = newValue\n}\n\nReal Project Example:\nA cache dictionary in a networking layer is read by many threads but written to occasionally. Barrier writes ensure cache integrity while reads remain fast.\n\nInterview Answer:\nUse a concurrent queue for reads and a barrier flag for writes. Barrier blocks all concurrent tasks until the write completes, then concurrent reads resume — giving thread-safe, high-performance access.",
+          "color": "#FFA07A"
+        },
+        {
+          "id": 14,
+          "category": "gcd_advanced",
+          "difficulty": "intermediate",
+          "question": "What is DispatchQueue.asyncAfter?",
+          "answer": "asyncAfter schedules a task to execute after a specified delay.\n\nCode:\nDispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {\n    self.hideLoadingIndicator()\n}\n\nReal Project Example:\nIn an onboarding flow, show a welcome animation for 2 seconds then automatically navigate to the home screen. Also used to debounce search input without a timer object.\n\nCommon Mistake:\nasyncAfter is not cancellable by default. Use DispatchWorkItem if you need to cancel the delayed task.\n\nCode with cancel:\nvar workItem: DispatchWorkItem?\nworkItem = DispatchWorkItem { self.search(query) }\nDispatchQueue.main.asyncAfter(deadline: .now() + 0.5, execute: workItem!)\n// Cancel when user types again:\nworkItem?.cancel()\n\nInterview Answer:\nasyncAfter delays task execution by a specified time interval. For cancellable delays, wrap the task in a DispatchWorkItem.",
+          "color": "#FF7F50"
+        },
+        {
+          "id": 15,
+          "category": "gcd_advanced",
+          "difficulty": "advanced",
+          "question": "What is Thread Explosion and how do you prevent it?",
+          "answer": "Thread Explosion occurs when too many threads are created simultaneously, overwhelming the system. GCD creates more threads when all existing threads are blocked, eventually causing performance degradation or crashes.\n\nCause:\nCreating hundreds of async tasks that all block on semaphores or sync calls causes GCD to spin up new threads to keep queues moving, consuming excessive memory.\n\nReal Project Example:\nAn app dispatches 500 async tasks to a global queue, and each task blocks on a network call. GCD creates 500 threads. Each thread uses ~512KB of stack memory = 250MB used just for threads.\n\nPrevention:\n1. Use DispatchSemaphore to limit concurrency\n2. Use OperationQueue with maxConcurrentOperationCount\n3. Use Swift Concurrency (async/await) — the runtime uses cooperative threading, avoiding thread explosion\n\nInterview Answer:\nThread explosion happens when too many blocked concurrent tasks force GCD to create excessive threads. Prevent it by throttling concurrency with semaphores, OperationQueue limits, or preferring Swift async/await which uses cooperative thread pooling.",
+          "color": "#FF6347"
+        },
+        {
+          "id": 16,
+          "category": "gcd_advanced",
+          "difficulty": "advanced",
+          "question": "What is Priority Inversion in GCD?",
+          "answer": "Priority Inversion occurs when a low-priority task holds a resource that a high-priority task needs. The high-priority task is forced to wait for the low-priority one, effectively inverting their priorities.\n\nExample:\n- Low-priority task acquires a lock\n- High-priority task tries to acquire the same lock → blocks\n- Medium-priority tasks keep running\n- System starves the high-priority task\n\nGCD Solution:\nWhen a high-QoS task waits for a low-QoS queue, GCD automatically boosts the low-QoS queue's priority to match. This is called QoS propagation.\n\nReal Project Example:\nA .userInteractive task waits on a semaphore held by a .background task. GCD boosts the background task to .userInteractive temporarily.\n\nInterview Answer:\nPriority inversion is when a high-priority task is blocked by a lower-priority task holding a shared resource. GCD mitigates this with automatic QoS propagation — boosting the blocking task's priority.",
+          "color": "#FF4500"
+        },
+        {
+          "id": 17,
+          "category": "gcd_advanced",
+          "difficulty": "advanced",
+          "question": "What is a Dispatch Barrier and when do you use it?",
+          "answer": "A Dispatch Barrier is a special flag (.barrier) that, when submitted to a concurrent queue, ensures exclusive execution. All previously submitted tasks finish first, the barrier task runs alone, then concurrent tasks resume.\n\nCode:\nlet queue = DispatchQueue(label: \"com.app.barrier\", attributes: .concurrent)\n\n// Concurrent reads\nqueue.async { readData() }\nqueue.async { readData() }\n\n// Exclusive write\nqueue.async(flags: .barrier) {\n    writeData(newValue) // Runs alone\n}\n\n// Concurrent reads resume after barrier\nqueue.async { readData() }\n\nReal Project Example:\nThread-safe cache, user settings store, or in-memory database where reads are frequent but writes must be isolated.\n\nImportant: Barriers only work on private concurrent queues, not global queues.\n\nInterview Answer:\nA barrier provides a synchronization point in a concurrent queue. All prior tasks complete, the barrier runs exclusively, then subsequent tasks resume concurrently. Used for thread-safe read-write patterns.",
+          "color": "#E85D04"
+        },
+        {
+          "id": 18,
+          "category": "gcd_advanced",
+          "difficulty": "intermediate",
+          "question": "What is DispatchGroup wait() vs notify()?",
+          "answer": "Both DispatchGroup.wait() and notify() detect when all grouped tasks finish, but they work differently.\n\nwait() — Blocks the current thread synchronously.\nnotify() — Calls a closure asynchronously when done (non-blocking).\n\nwait() example:\ngroup.wait() // Blocks this thread\nprint(\"All done\") // Runs after all tasks finish\n\nnotify() example:\ngroup.notify(queue: .main) {\n    print(\"All done\") // Called asynchronously\n}\n// Code here runs immediately, not waiting\n\nReal Project Example:\nUse notify() on the main queue to update UI after parallel API calls. Use wait() only on background threads when you truly need synchronous blocking (e.g., in a test or data pipeline).\n\nInterview Answer:\nwait() blocks the calling thread until the group finishes — never call this on the main thread. notify() is non-blocking and calls a completion closure on a specified queue when all tasks complete.",
+          "color": "#F48C06"
+        },
+        {
+          "id": 19,
+          "category": "gcd_advanced",
+          "difficulty": "advanced",
+          "question": "How do you create a Thread-Safe Singleton in Swift using GCD?",
+          "answer": "Swift's let-based singletons are thread-safe by default because static let uses a dispatch_once internally. But if you need a mutable singleton with thread-safe property access, use a private concurrent queue with barriers.\n\nCode:\nclass UserCache {\n    static let shared = UserCache()\n    private let queue = DispatchQueue(label: \"com.app.userCache\", attributes: .concurrent)\n    private var _cache: [String: User] = [:]\n\n    func user(for id: String) -> User? {\n        queue.sync { _cache[id] } // Concurrent read\n    }\n\n    func setUser(_ user: User, for id: String) {\n        queue.async(flags: .barrier) { // Exclusive write\n            self._cache[id] = user\n        }\n    }\n}\n\nReal Project Example:\nA shared image cache, auth token store, or session manager that is read frequently and written occasionally.\n\nInterview Answer:\nStatic let singleton creation is thread-safe. For mutable state, use a private concurrent queue: concurrent reads with sync, exclusive writes with async(flags: .barrier).",
+          "color": "#FAA307"
+        },
+        {
+          "id": 20,
+          "category": "gcd_advanced",
+          "difficulty": "intermediate",
+          "question": "What is DispatchSource?",
+          "answer": "DispatchSource monitors low-level system events such as file changes, timers, signals, and process events. It delivers notifications asynchronously via a dispatch queue.\n\nCommon types:\n- DispatchSourceTimer – repeating or one-shot timers\n- DispatchSourceFileSystemObject – file/folder change monitoring\n- DispatchSourceSignal – Unix signals\n\nCode (Timer):\nlet timer = DispatchSource.makeTimerSource(queue: .main)\ntimer.schedule(deadline: .now(), repeating: 1.0)\ntimer.setEventHandler {\n    print(\"Tick\")\n}\ntimer.resume()\n\nReal Project Example:\nMonitor a log file for changes (DispatchSourceFileSystemObject) or implement a precise countdown timer for an OTP screen using DispatchSourceTimer.\n\nInterview Answer:\nDispatchSource monitors system-level events and triggers handlers on a dispatch queue. DispatchSourceTimer is more precise than Timer for background thread timing tasks.",
+          "color": "#FFBA08"
+        }
+      ]
+    },
+    "page_3": {
+      "page": 3,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 21,
+          "category": "operation_queue",
+          "difficulty": "beginner",
+          "question": "What is OperationQueue?",
+          "answer": "OperationQueue is a higher-level abstraction over GCD for managing and scheduling operations. It gives you more control than raw dispatch queues — including cancellation, dependencies, priorities, and max concurrency.\n\nCode:\nlet queue = OperationQueue()\nqueue.addOperation {\n    print(\"Task 1\")\n}\nqueue.addOperation {\n    print(\"Task 2\")\n}\n\nReal Project Example:\nIn an image editing app, operations for filter application, resizing, and watermarking can be queued as Operations with dependencies — resize must finish before watermark is applied.\n\nKey Advantages Over GCD:\n- Cancel individual operations\n- Set dependencies between operations\n- Observe operation state (isReady, isExecuting, isFinished)\n- Set maximum concurrent operations\n\nInterview Answer:\nOperationQueue manages a queue of Operation objects. It adds cancellation, dependencies, KVO-observable state, and concurrency control on top of GCD, making it ideal for complex task graphs.",
+          "color": "#6BCB77"
+        },
+        {
+          "id": 22,
+          "category": "operation_queue",
+          "difficulty": "beginner",
+          "question": "What is an Operation?",
+          "answer": "Operation is an abstract class representing a single unit of work. You typically subclass it or use BlockOperation.\n\nOperation has observable states:\n- isReady\n- isExecuting\n- isFinished\n- isCancelled\n\nBlockOperation example:\nlet op = BlockOperation {\n    print(\"Processing data\")\n}\nop.completionBlock = {\n    print(\"Operation finished\")\n}\nOperationQueue.main.addOperation(op)\n\nCustom Operation subclass:\nclass FetchUserOperation: Operation {\n    override func main() {\n        guard !isCancelled else { return }\n        // fetch user from API\n    }\n}\n\nReal Project Example:\nEach image upload in a social media app is wrapped in a custom Operation. The user can cancel individual uploads mid-flight.\n\nInterview Answer:\nOperation encapsulates a discrete task with lifecycle states. Subclass it for complex or cancellable tasks. Use BlockOperation for simple closures. Always check isCancelled inside main().",
+          "color": "#4D96FF"
+        },
+        {
+          "id": 23,
+          "category": "operation_queue",
+          "difficulty": "intermediate",
+          "question": "How do Operation Dependencies work?",
+          "answer": "Dependencies define execution order between operations. An operation won't start until all its dependencies have finished.\n\nCode:\nlet fetchOp = FetchDataOperation()\nlet parseOp = ParseDataOperation()\nlet displayOp = DisplayDataOperation()\n\nparseOp.addDependency(fetchOp)\ndisplayOp.addDependency(parseOp)\n\nlet queue = OperationQueue()\nqueue.addOperations([fetchOp, parseOp, displayOp], waitUntilFinished: false)\n// fetchOp → parseOp → displayOp (guaranteed order)\n\nReal Project Example:\nIn a recipe app: FetchRecipeOperation → ParseIngredientsOperation → DownloadImagesOperation → DisplayOperation. Each step depends on the previous one.\n\nImportant:\nIf a dependency is cancelled, the dependent operation still runs (isReady becomes true). Check dependency results manually inside main().\n\nInterview Answer:\nDependencies enforce execution ordering between operations. Add them with addDependency(). Operations wait until all dependencies finish or are cancelled before starting.",
+          "color": "#56CFE1"
+        },
+        {
+          "id": 24,
+          "category": "operation_queue",
+          "difficulty": "intermediate",
+          "question": "What is maxConcurrentOperationCount?",
+          "answer": "maxConcurrentOperationCount controls how many operations run simultaneously in an OperationQueue.\n\n- Default is -1 (NSOperationQueueDefaultMaxConcurrentOperationCount) — system decides\n- Set to 1 to make the queue behave like a serial queue\n- Set to N to allow up to N concurrent operations\n\nCode:\nlet queue = OperationQueue()\nqueue.maxConcurrentOperationCount = 3 // Max 3 simultaneous operations\n\nReal Project Example:\nIn a photo upload feature, limit to 3 simultaneous uploads to avoid network congestion and prevent thread explosion. New uploads wait in queue until a slot opens.\n\nComparison:\nDispatchQueue.global() — no built-in concurrency limit\nOperationQueue with maxConcurrentOperationCount = 3 — precisely controlled\n\nInterview Answer:\nmaxConcurrentOperationCount throttles concurrency. Set to 1 for serial behavior, N to limit parallelism. This is simpler and safer than using a semaphore with GCD for the same purpose.",
+          "color": "#48BFE3"
+        },
+        {
+          "id": 25,
+          "category": "operation_queue",
+          "difficulty": "intermediate",
+          "question": "How does Operation Cancellation work?",
+          "answer": "Calling cancel() on an Operation sets its isCancelled flag to true. It does NOT forcefully stop the operation — you must check isCancelled inside main() and exit early.\n\nCode:\nclass DownloadOperation: Operation {\n    override func main() {\n        guard !isCancelled else { return }\n        startDownload()\n        guard !isCancelled else {\n            cleanupPartialDownload()\n            return\n        }\n        saveFile()\n    }\n}\n\nlet op = DownloadOperation()\nqueue.addOperation(op)\nop.cancel() // Sets isCancelled = true\n\nCancelling the whole queue:\nqueue.cancelAllOperations()\n\nReal Project Example:\nIn a video streaming app, when the user navigates away, cancel all pending video chunk download operations to free bandwidth.\n\nInterview Answer:\nCancellation is cooperative — you must check isCancelled at safe points inside main(). Call cancel() on individual operations or cancelAllOperations() on the queue. Always clean up resources when cancelling.",
+          "color": "#4CC9F0"
+        },
+        {
+          "id": 26,
+          "category": "operation_queue",
+          "difficulty": "intermediate",
+          "question": "What is the difference between OperationQueue and GCD?",
+          "answer": "GCD is a low-level C-based API. OperationQueue is a higher-level Objective-C/Swift API built on top of GCD.\n\nFeature Comparison:\n\nGCD:\n- Lightweight and fast\n- No built-in cancellation\n- No dependency management\n- Closures only\n- No concurrency limit per queue (except global max)\n\nOperationQueue:\n- Cancellation support (isCancelled)\n- Operation dependencies\n- KVO state observation\n- Concurrency limit (maxConcurrentOperationCount)\n- Reusable Operation subclasses\n- Pause/resume queue (isSuspended)\n\nReal Project Example:\nUse GCD for simple fire-and-forget background work. Use OperationQueue when you need a data processing pipeline with steps that depend on each other and need cancellation support.\n\nInterview Answer:\nGCD is fast and simple for independent tasks. OperationQueue adds cancellation, dependencies, state observation, and concurrency control for complex task workflows. Choose based on complexity needs.",
+          "color": "#06D6A0"
+        },
+        {
+          "id": 27,
+          "category": "operation_queue",
+          "difficulty": "advanced",
+          "question": "What is an Asynchronous Operation?",
+          "answer": "By default, Operations are synchronous — OperationQueue marks them finished when main() returns. Asynchronous Operations need to manually manage their state using KVO to tell the queue when they're truly done.\n\nCode:\nclass AsyncNetworkOperation: Operation {\n    private var _isExecuting = false\n    private var _isFinished = false\n    override var isExecuting: Bool { _isExecuting }\n    override var isFinished: Bool { _isFinished }\n    override var isAsynchronous: Bool { true }\n\n    override func start() {\n        willChangeValue(forKey: \"isExecuting\")\n        _isExecuting = true\n        didChangeValue(forKey: \"isExecuting\")\n        fetchData { [weak self] in\n            self?.finish()\n        }\n    }\n\n    func finish() {\n        willChangeValue(forKey: \"isExecuting\")\n        willChangeValue(forKey: \"isFinished\")\n        _isExecuting = false\n        _isFinished = true\n        didChangeValue(forKey: \"isExecuting\")\n        didChangeValue(forKey: \"isFinished\")\n    }\n}\n\nReal Project Example:\nWrapping URLSession.dataTask (which is callback-based) inside an Operation requires an async Operation to correctly signal completion.\n\nInterview Answer:\nAsync Operations manually control isExecuting and isFinished via KVO. Override isAsynchronous to return true and override start() instead of main(). Call finish() when the async work completes.",
+          "color": "#2EC4B6"
+        },
+        {
+          "id": 28,
+          "category": "operation_queue",
+          "difficulty": "intermediate",
+          "question": "What is OperationQueue.main?",
+          "answer": "OperationQueue.main is the main operation queue tied to the main thread. Operations added to it run on the main thread, making it suitable for UI updates.\n\nCode:\nOperationQueue.main.addOperation {\n    self.tableView.reloadData()\n    self.activityIndicator.stopAnimating()\n}\n\nReal Project Example:\nAfter a background OperationQueue finishes processing JSON data into model objects, the completion block adds a UI update operation to OperationQueue.main.\n\nComparison:\nOperationQueue.main ≈ DispatchQueue.main\nBut OperationQueue.main gives you all the benefits of Operations (cancellation, dependencies) on the main thread.\n\nInterview Answer:\nOperationQueue.main is the serial queue on the main thread. Use it when you need to schedule UI work as Operations — for example, as a dependency target for a background processing pipeline.",
+          "color": "#3A86FF"
+        },
+        {
+          "id": 29,
+          "category": "operation_queue",
+          "difficulty": "intermediate",
+          "question": "How do you pass data between Operations?",
+          "answer": "Operations don't natively pass output to dependent operations. A common pattern is using a protocol or storing results in a shared object that downstream operations reference.\n\nPattern 1 — Shared Data Store:\nclass DataStore {\n    var user: User?\n    var products: [Product] = []\n}\n\nlet store = DataStore()\nlet fetchOp = FetchUserOperation(store: store)\nlet displayOp = DisplayOperation(store: store)\ndisplayOp.addDependency(fetchOp)\n\nPattern 2 — Operation Adapter:\nProtocol-based output/input chaining where each operation exposes its result and the next reads it.\n\nReal Project Example:\nIn a checkout flow: FetchCartOperation fills a shared CartStore, CalculateTaxOperation reads from CartStore and writes tax, ProcessPaymentOperation reads both.\n\nInterview Answer:\nPass data between Operations using a shared mutable data object injected into each Operation at init time. Each operation reads its inputs and writes its output to the shared store, respecting dependency order.",
+          "color": "#457B9D"
+        },
+        {
+          "id": 30,
+          "category": "operation_queue",
+          "difficulty": "advanced",
+          "question": "How do you suspend and resume an OperationQueue?",
+          "answer": "Set isSuspended = true to pause a queue. No new operations start while suspended. Operations already executing continue. Set isSuspended = false to resume.\n\nCode:\nlet queue = OperationQueue()\nqueue.isSuspended = true // Pause — no new ops start\n\n// Add operations while suspended\nqueue.addOperation { processItem1() }\nqueue.addOperation { processItem2() }\n\nqueue.isSuspended = false // Resume — ops start running\n\nReal Project Example:\nIn a background sync manager, suspend the queue when the app enters the background or when the network becomes unavailable. Resume when connectivity is restored or app becomes active.\n\nCommon Mistake:\nSuspending does NOT cancel or pause currently executing operations. It only prevents new ones from starting.\n\nInterview Answer:\nisSuspended pauses the queue from starting new operations. In-flight operations continue. Toggle it based on app state (background/foreground, network availability) for graceful task management.",
+          "color": "#1D3557"
+        }
+      ]
+    },
+    "page_4": {
+      "page": 4,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 31,
+          "category": "swift_concurrency",
+          "difficulty": "beginner",
+          "question": "What is Swift Concurrency (async/await)?",
+          "answer": "Swift Concurrency, introduced in Swift 5.5 (iOS 15), provides a structured, safe way to write asynchronous code that looks synchronous. The async keyword marks a function as asynchronous. The await keyword suspends the current task until the async function completes.\n\nCode:\nfunc fetchUser() async throws -> User {\n    let data = try await URLSession.shared.data(from: url)\n    return try JSONDecoder().decode(User.self, from: data.0)\n}\n\n// Calling it:\nTask {\n    let user = try await fetchUser()\n    print(user.name)\n}\n\nReal Project Example:\nInstead of nested URLSession completion handlers, an async login function awaits the network call, then awaits profile fetch, then updates UI — all in a linear, readable flow.\n\nInterview Answer:\nasync/await lets you write non-blocking asynchronous code in a linear style. async marks a function that can suspend. await suspends the current task (not the thread) until a result is available, making async code as readable as synchronous code.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 32,
+          "category": "swift_concurrency",
+          "difficulty": "beginner",
+          "question": "What is a Task in Swift Concurrency?",
+          "answer": "A Task represents a unit of asynchronous work. It runs concurrently with other tasks. Tasks are the bridge between synchronous and asynchronous contexts.\n\nTypes:\n- Task { } — unstructured task, runs immediately, inherits current actor\n- Task.detached { } — fully independent, inherits no context\n- async let — structured concurrency for parallel child tasks\n\nCode:\n// Launch async work from sync context\nTask {\n    let user = try await fetchUser()\n    await updateUI(user)\n}\n\n// Detached task (no actor inheritance)\nTask.detached(priority: .background) {\n    await processLargeDataSet()\n}\n\nReal Project Example:\nWhen a UIViewController loads, launch a Task to fetch and display data. When the view is dismissed, cancel the task to stop unnecessary network calls.\n\nInterview Answer:\nTask is the fundamental unit of async work in Swift Concurrency. It can be cancelled, has a priority, and can be structured (child tasks) or unstructured. Always cancel Tasks when the owning context is deallocated.",
+          "color": "#9D4EDD"
+        },
+        {
+          "id": 33,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is Structured Concurrency?",
+          "answer": "Structured Concurrency means child tasks are scoped to their parent task. When the parent finishes or is cancelled, all children are cancelled too. This prevents task leaks.\n\nasync let creates a structured child task:\nfunc loadDashboard() async throws {\n    async let user = fetchUser()\n    async let products = fetchProducts()\n    async let notifications = fetchNotifications()\n    // All three run in parallel\n    let (u, p, n) = try await (user, products, notifications)\n    updateUI(u, p, n)\n}\n\nWithTaskGroup for dynamic number of tasks:\nawait withTaskGroup(of: Image.self) { group in\n    for url in imageURLs {\n        group.addTask { await downloadImage(url) }\n    }\n    for await image in group {\n        display(image)\n    }\n}\n\nReal Project Example:\nLoad a news feed: concurrently fetch headlines, trending topics, and user recommendations. If any fails, cancel all.\n\nInterview Answer:\nStructured concurrency links child task lifetimes to their parent. async let spawns parallel child tasks. TaskGroup handles dynamic collections. All children cancel automatically if the parent cancels or throws.",
+          "color": "#7B2FBE"
+        },
+        {
+          "id": 34,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is Task Cancellation in Swift Concurrency?",
+          "answer": "Swift Concurrency uses cooperative cancellation. Calling task.cancel() marks the task as cancelled, but the task must check and respond to cancellation itself.\n\nChecking cancellation:\nfunc processItems(_ items: [Item]) async throws {\n    for item in items {\n        try Task.checkCancellation() // Throws if cancelled\n        await process(item)\n    }\n}\n\n// Or use Task.isCancelled:\nif Task.isCancelled {\n    return // Exit gracefully\n}\n\nCancelling a Task:\nlet task = Task {\n    try await processItems(items)\n}\ntask.cancel() // Request cancellation\n\nReal Project Example:\nIn a SwiftUI view, start a Task in .task {} modifier. When the view disappears, SwiftUI automatically cancels the Task. Network requests that check Task.isCancelled abort early, saving bandwidth.\n\nInterview Answer:\nCancellation in Swift Concurrency is cooperative. Cancel a Task with task.cancel(). Inside the task, use Task.checkCancellation() or Task.isCancelled to detect and respond to cancellation at safe points.",
+          "color": "#E040FB"
+        },
+        {
+          "id": 35,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is MainActor?",
+          "answer": "@MainActor ensures code runs on the main thread. It's the Swift Concurrency replacement for DispatchQueue.main.async.\n\nUsage on a class:\n@MainActor\nclass ProfileViewModel: ObservableObject {\n    @Published var userName = \"\"\n\n    func loadUser() async {\n        let user = try? await fetchUser()\n        userName = user?.name ?? \"\" // Automatically on main thread\n    }\n}\n\nUsage on a function:\nfunc updateLabel() async {\n    let data = await fetchData()\n    await MainActor.run {\n        label.text = data.title\n    }\n}\n\nReal Project Example:\nMark a ViewModel with @MainActor so all property mutations are automatically on the main thread. No need to manually dispatch UI updates.\n\nInterview Answer:\n@MainActor guarantees code executes on the main thread. Apply it to classes (like ViewModels) or individual functions. It replaces manual DispatchQueue.main.async calls and the compiler enforces thread safety.",
+          "color": "#AA00FF"
+        },
+        {
+          "id": 36,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is AsyncSequence?",
+          "answer": "AsyncSequence is a protocol for sequences that produce values asynchronously over time. You iterate over them with for await.\n\nCode:\nfor await message in messageStream {\n    display(message)\n}\n\nBuilt-in AsyncSequences:\n- URLSession.bytes(from:) — stream HTTP response bytes\n- FileHandle.bytes — stream file bytes\n- NotificationCenter.notifications — stream notifications\n- Timer.publish — Combine timer as AsyncSequence\n\nCustom AsyncSequence:\nstruct CountdownSequence: AsyncSequence {\n    typealias Element = Int\n    // Implement makeAsyncIterator()\n}\n\nReal Project Example:\nStream a large file download and update progress UI after each chunk, or process a live sensor data feed in real time — all with clean for await syntax.\n\nInterview Answer:\nAsyncSequence lets you iterate asynchronously over values that arrive over time. The for await loop suspends on each iteration until the next value is available, without blocking the thread.",
+          "color": "#D500F9"
+        },
+        {
+          "id": 37,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is AsyncStream?",
+          "answer": "AsyncStream is a concrete implementation of AsyncSequence that lets you bridge callback-based code or event sources into the async/await world.\n\nCode:\nlet stream = AsyncStream<LocationUpdate> { continuation in\n    locationManager.onUpdate = { update in\n        continuation.yield(update)\n    }\n    locationManager.onStop = {\n        continuation.finish()\n    }\n    locationManager.start()\n}\n\nfor await location in stream {\n    updateMapPin(location)\n}\n\nReal Project Example:\nBridge CLLocationManager delegate callbacks into an AsyncStream. Consume location updates with a clean for await loop instead of managing delegate methods and state machines.\n\nInterview Answer:\nAsyncStream wraps callback-based or event-driven code into an async-compatible sequence. Use continuation.yield() to emit values and continuation.finish() to end the stream. It's the async/await equivalent of PassthroughSubject.",
+          "color": "#FF00E4"
+        },
+        {
+          "id": 38,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is the difference between Task and Task.detached?",
+          "answer": "Task inherits context (actor, priority, local values) from the caller.\nTask.detached creates a completely independent task with no inherited context.\n\nTask { } example:\n@MainActor\nclass ViewModel {\n    func load() {\n        Task { // Inherits @MainActor context\n            let data = await fetch()\n            self.items = data // Safe — still on MainActor\n        }\n    }\n}\n\nTask.detached { } example:\nTask.detached(priority: .background) {\n    // No actor context — runs off main thread\n    await heavyComputation()\n}\n\nKey Differences:\n- Task inherits actor context, priority, task locals\n- Task.detached has no parent, no inherited actor, runs at specified priority\n- Task.detached can cause retain cycles if not careful (no implicit weak self)\n\nReal Project Example:\nUse Task {} inside a @MainActor ViewModel for UI work. Use Task.detached for purely background compute work that must not run on the main actor.\n\nInterview Answer:\nTask inherits actor context and priority from its creation site. Task.detached is fully independent. Prefer Task unless you explicitly need to escape the current actor context.",
+          "color": "#7209B7"
+        },
+        {
+          "id": 39,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is withCheckedContinuation and withCheckedThrowingContinuation?",
+          "answer": "These functions bridge callback-based (legacy) APIs into async/await by suspending the current task until the callback fires.\n\nwithCheckedContinuation — for non-throwing callbacks:\nfunc fetchImage(url: URL) async -> UIImage? {\n    await withCheckedContinuation { continuation in\n        URLSession.shared.dataTask(with: url) { data, _, _ in\n            let image = data.flatMap { UIImage(data: $0) }\n            continuation.resume(returning: image)\n        }.resume()\n    }\n}\n\nwithCheckedThrowingContinuation — for error-throwing callbacks:\nfunc authenticate() async throws -> Token {\n    try await withCheckedThrowingContinuation { continuation in\n        authManager.login { result in\n            continuation.resume(with: result)\n        }\n    }\n}\n\nReal Project Example:\nWrap Firebase SDK callbacks, CoreBluetooth delegate methods, or third-party SDK completion handlers into async functions.\n\nInterview Answer:\nwithCheckedContinuation and withCheckedThrowingContinuation bridge callback APIs into async/await. They suspend the task until resume() is called. Must call resume exactly once — calling it zero or twice causes a crash or warning.",
+          "color": "#560BAD"
+        },
+        {
+          "id": 40,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is TaskGroup?",
+          "answer": "TaskGroup lets you dynamically create and manage a group of concurrent child tasks and collect their results.\n\nCode:\nfunc downloadAll(urls: [URL]) async throws -> [Data] {\n    try await withThrowingTaskGroup(of: Data.self) { group in\n        for url in urls {\n            group.addTask {\n                let (data, _) = try await URLSession.shared.data(from: url)\n                return data\n            }\n        }\n        var results: [Data] = []\n        for try await data in group {\n            results.append(data)\n        }\n        return results\n    }\n}\n\nVariants:\n- withTaskGroup — non-throwing\n- withThrowingTaskGroup — throwing (one failure cancels all)\n\nReal Project Example:\nDownload product images for a 50-item catalog concurrently. Collect all results and display when all are ready.\n\nInterview Answer:\nTaskGroup spawns a dynamic number of child tasks that run concurrently. Results are collected via for await. If any child throws (in withThrowingTaskGroup), the group cancels remaining tasks. Child task lifetime is scoped to the group.",
+          "color": "#480CA8"
+        }
+      ]
+    },
+    "page_5": {
+      "page": 5,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 41,
+          "category": "actors",
+          "difficulty": "beginner",
+          "question": "What is an Actor in Swift?",
+          "answer": "An Actor is a reference type that protects its mutable state from concurrent access. Only one task can access an actor's state at a time — the actor serializes access automatically.\n\nCode:\nactor BankAccount {\n    private var balance: Double = 0\n\n    func deposit(amount: Double) {\n        balance += amount\n    }\n\n    func getBalance() -> Double {\n        balance\n    }\n}\n\nlet account = BankAccount()\nawait account.deposit(amount: 100)\nlet balance = await account.getBalance()\n\nWhy await? Because accessing an actor from outside requires waiting for exclusive access.\n\nReal Project Example:\nA shared shopping cart actor safely handles add/remove item calls from multiple concurrent tasks without race conditions or locks.\n\nInterview Answer:\nActors are thread-safe reference types that serialize access to their mutable state. The compiler enforces that external access to actor properties and methods uses await, eliminating data races by design.",
+          "color": "#F9C74F"
+        },
+        {
+          "id": 42,
+          "category": "actors",
+          "difficulty": "beginner",
+          "question": "How is an Actor different from a Class?",
+          "answer": "Classes and Actors are both reference types, but actors add compile-time data race protection.\n\nClass:\nclass Counter {\n    var count = 0\n    func increment() { count += 1 } // NOT thread-safe\n}\n\nActor:\nactor Counter {\n    var count = 0\n    func increment() { count += 1 } // Thread-safe\n}\n\nKey Differences:\n\nClass:\n- No thread safety\n- Access properties/methods without await\n- Can conform to any protocol\n- Inheritance supported\n\nActor:\n- Built-in thread safety\n- External access requires await\n- Can't be subclassed (actors don't support inheritance)\n- Nonisolated members accessible without await\n\nReal Project Example:\nChange a shared UserSessionManager class to an actor to eliminate the race condition when multiple background tasks read/write session tokens.\n\nInterview Answer:\nActors are like classes with built-in serial access to their state. External access requires await. Unlike classes, actors can't be subclassed and their properties are protected by actor isolation enforced at compile time.",
+          "color": "#F9844A"
+        },
+        {
+          "id": 43,
+          "category": "actors",
+          "difficulty": "intermediate",
+          "question": "What is Actor Isolation?",
+          "answer": "Actor Isolation means that an actor's stored properties and methods can only be directly accessed from within the actor itself. External access must go through await to respect serialized access.\n\nInside the actor — no await needed:\nactor Cache {\n    private var data: [String: Data] = [:]\n\n    func store(_ value: Data, key: String) {\n        data[key] = value // Direct access — inside actor\n    }\n\n    func retrieve(key: String) -> Data? {\n        data[key] // Direct access — inside actor\n    }\n}\n\nOutside the actor — await required:\nlet cache = Cache()\nawait cache.store(imageData, key: \"avatar\")\nlet image = await cache.retrieve(key: \"avatar\")\n\nReal Project Example:\nA NetworkCache actor stores downloaded responses. Multiple ViewModels can call await cache.retrieve() safely from any thread.\n\nInterview Answer:\nActor isolation prevents external code from directly accessing an actor's state. The compiler enforces await for all cross-actor calls, ensuring state is never accessed from two places simultaneously.",
+          "color": "#F8961E"
+        },
+        {
+          "id": 44,
+          "category": "actors",
+          "difficulty": "intermediate",
+          "question": "What is nonisolated in an Actor?",
+          "answer": "The nonisolated keyword marks actor methods or properties that don't access the actor's mutable state and can be called without await from any context.\n\nCode:\nactor UserProfile {\n    var name: String\n    let userID: String // Immutable — no isolation needed\n\n    init(name: String, userID: String) {\n        self.name = name\n        self.userID = userID\n    }\n\n    nonisolated func displayTitle() -> String {\n        // Can't access 'name' here (mutable state)\n        // CAN access 'userID' (immutable let)\n        return \"User-\\(userID)\"\n    }\n}\n\nlet profile = UserProfile(name: \"Alice\", userID: \"001\")\nlet title = profile.displayTitle() // No await needed!\n\nReal Project Example:\nAn analytics actor has a nonisolated computed property for its identifier string — used in logging without needing async context.\n\nInterview Answer:\nnonisolated marks actor members that don't touch mutable actor state, allowing synchronous access without await. Use it for pure functions or access to immutable (let) properties on actors.",
+          "color": "#F3722C"
+        },
+        {
+          "id": 45,
+          "category": "actors",
+          "difficulty": "intermediate",
+          "question": "What is @MainActor and how does it relate to actors?",
+          "answer": "@MainActor is a global actor that ensures code runs on the main thread. It's a special actor that all UI code implicitly belongs to.\n\nApplying to a class:\n@MainActor\nclass HomeViewModel: ObservableObject {\n    @Published var products: [Product] = []\n\n    func loadProducts() async {\n        let items = try? await productService.fetch()\n        products = items ?? [] // Main thread — safe for @Published\n    }\n}\n\nApplying to a single function:\nclass DataManager {\n    @MainActor\n    func updateUI(with data: [Item]) {\n        tableView.reloadData()\n    }\n}\n\nSwitching to MainActor:\nfunc processData() async {\n    let result = await heavyBackgroundWork()\n    await MainActor.run {\n        label.text = result\n    }\n}\n\nReal Project Example:\nMark all ViewModel classes with @MainActor. The compiler guarantees UI updates never happen off-main-thread.\n\nInterview Answer:\n@MainActor is a global actor bound to the main thread. Apply it to ViewModels or UI classes to ensure all their code runs on the main thread. It replaces manual DispatchQueue.main.async with compile-time thread safety.",
+          "color": "#F94144"
+        },
+        {
+          "id": 46,
+          "category": "actors",
+          "difficulty": "advanced",
+          "question": "What is a Global Actor?",
+          "answer": "A Global Actor is a singleton actor that can be used as an attribute to protect code on a specific execution context — not just main thread.\n\nCreating a custom global actor:\n@globalActor\nactor DatabaseActor: GlobalActor {\n    static let shared = DatabaseActor()\n}\n\n@DatabaseActor\nclass CoreDataManager {\n    func saveContext() {\n        // Always runs on DatabaseActor's serial executor\n    }\n}\n\n// Calling it:\nawait coreDataManager.saveContext()\n\nReal Project Example:\nAll Core Data operations must run on a single serial context. @DatabaseActor ensures every CoreData read/write happens in the same actor, preventing multi-threading corruption.\n\nInterview Answer:\nGlobal actors are shared singleton actors used as type attributes. They guarantee all marked code runs on the same serial executor. @MainActor is the most common global actor. Create custom ones for domain-specific serialization needs (database, file I/O).",
+          "color": "#FFBE0B"
+        },
+        {
+          "id": 47,
+          "category": "actors",
+          "difficulty": "advanced",
+          "question": "What is Sendable in Swift Concurrency?",
+          "answer": "Sendable is a protocol that marks types safe to send across concurrency boundaries (from one task or actor to another). The compiler checks Sendable conformance to prevent data races.\n\nTypes that are automatically Sendable:\n- Value types with Sendable properties (structs, enums)\n- Actors\n- @Sendable closures\n- Immutable classes\n\nExplicit conformance:\nstruct UserProfile: Sendable {\n    let id: Int\n    let name: String\n}\n\nClass conformance (requires manual verification):\nfinal class Config: @unchecked Sendable {\n    let settings: [String: Any] // Immutable after init\n}\n\n@Sendable closure:\nTask {\n    let fn: @Sendable () -> Void = {\n        print(\"Safe to cross actors\")\n    }\n}\n\nReal Project Example:\nModel objects (User, Product, Order) that are fetched on background actors and displayed on @MainActor must be Sendable.\n\nInterview Answer:\nSendable marks types safe for concurrent use across actors and tasks. The Swift compiler uses it to prevent data races at compile time. Value types are usually Sendable by default. Reference types need careful annotation.",
+          "color": "#FB5607"
+        },
+        {
+          "id": 48,
+          "category": "actors",
+          "difficulty": "advanced",
+          "question": "What is Actor Reentrancy?",
+          "answer": "An actor is reentrant — when it suspends at an await point, other tasks can access the actor. This means the actor's state can change between two awaits within the same function.\n\nProblem Example:\nactor Cache {\n    var data: [String: Data] = [:]\n\n    func fetch(key: String) async -> Data {\n        if let cached = data[key] { return cached }\n\n        // Actor suspends here:\n        let downloaded = await networkFetch(key)\n\n        // State might have changed since we last checked!\n        // Another task may have already cached this key\n        data[key] = downloaded // Possible duplicate write\n        return downloaded\n    }\n}\n\nSolution — re-check state after await:\nif data[key] == nil {\n    data[key] = downloaded // Only write if still missing\n}\n\nReal Project Example:\nA cache actor that downloads missing entries must re-check after the await — another task may have already downloaded the same resource while it was awaiting.\n\nInterview Answer:\nActor reentrancy allows other tasks to access an actor while it's suspended at an await. State can change between awaits, so always re-validate assumptions after any suspension point inside an actor.",
+          "color": "#FF006E"
+        },
+        {
+          "id": 49,
+          "category": "actors",
+          "difficulty": "advanced",
+          "question": "How do Actors compare to using GCD with serial queues?",
+          "answer": "Both actors and serial dispatch queues serialize access to shared state. But actors are safer, more expressive, and compiler-enforced.\n\nSerial Queue approach:\nclass UserCache {\n    private let queue = DispatchQueue(label: \"user.cache\")\n    private var cache: [Int: User] = [:]\n\n    func getUser(_ id: Int) -> User? {\n        queue.sync { cache[id] }\n    }\n\n    func setUser(_ user: User) {\n        queue.async { self.cache[user.id] = user }\n    }\n}\n\nActor approach:\nactor UserCache {\n    private var cache: [Int: User] = [:]\n\n    func getUser(_ id: Int) -> User? {\n        cache[id] // No queue boilerplate\n    }\n\n    func setUser(_ user: User) {\n        cache[user.id] = user // Auto-serialized\n    }\n}\n\nActor Advantages:\n- Compiler enforces isolation (can't forget the queue)\n- Cleaner syntax\n- Integrates with async/await naturally\n- Reentrancy model is explicit\n\nInterview Answer:\nActors provide the same serialization guarantee as serial queues but with compiler-enforced isolation, no manual queue management, and native async/await integration. Actors should be preferred in Swift 5.5+ code.",
+          "color": "#E63946"
+        },
+        {
+          "id": 50,
+          "category": "actors",
+          "difficulty": "advanced",
+          "question": "What is the difference between Actor and class with NSLock?",
+          "answer": "NSLock is a traditional synchronization mechanism that blocks the thread. Actors use cooperative suspension — they never block the thread.\n\nNSLock approach:\nclass SafeCounter {\n    private var count = 0\n    private let lock = NSLock()\n\n    func increment() {\n        lock.lock() // BLOCKS the thread\n        count += 1\n        lock.unlock()\n    }\n}\n\nActor approach:\nactor SafeCounter {\n    private var count = 0\n    func increment() { count += 1 } // Cooperative, no thread blocking\n}\n\nKey Differences:\n- NSLock blocks thread (wastes CPU)\n- Actor suspends task (thread is freed for other work)\n- NSLock can deadlock if used carelessly\n- Actor reentrancy is explicit and safe\n- Actor works naturally with async/await\n- NSLock has no concurrency compiler support\n\nReal Project Example:\nA high-traffic analytics counter using NSLock blocks background threads on every increment. An actor version is more efficient under load.\n\nInterview Answer:\nNSLock blocks the calling thread, which wastes resources. Actors suspend the task instead, freeing the thread for other work. Actors integrate with Swift Concurrency and provide compile-time safety that locks cannot offer.",
+          "color": "#D62828"
+        }
+      ]
+    },
+    "page_6": {
+      "page": 6,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 51,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Serial Queue sync inside async)",
+          "answer": "Code:\nlet serial = DispatchQueue(label: \"com.app.serial\")\n\nserial.async {\n    print(\"A\")\n    serial.sync { // DANGER!\n        print(\"B\")\n    }\n    print(\"C\")\n}\n\nOutput: DEADLOCK — app freezes\n\nExplanation:\n1. Task A is dispatched async to serial queue\n2. Task A runs and calls serial.sync inside the same serial queue\n3. serial.sync tries to submit a new task to the serial queue\n4. But the serial queue is currently busy executing Task A\n5. Task A is waiting for the sync block to finish\n6. The sync block is waiting for Task A to finish\n7. Circular wait → DEADLOCK\n\nFix:\nNever call sync on the queue you are already running on.\nUse serial.async instead, or use a different queue.\n\nInterview Answer:\nCalling sync on a serial queue from a task already running on that queue causes a deadlock. The task blocks waiting for the sync block, which can't start because the queue is busy with the current task.",
+          "color": "#4ECDC4"
+        },
+        {
+          "id": 52,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Concurrent queue task order)",
+          "answer": "Code:\nlet concurrent = DispatchQueue(label: \"com.app.q\", attributes: .concurrent)\n\nconcurrent.async { print(\"1\") }\nconcurrent.async { print(\"2\") }\nconcurrent.async { print(\"3\") }\n\nOutput: Unpredictable — could be any order:\n1, 3, 2\n2, 1, 3\n3, 2, 1\n... etc.\n\nExplanation:\nTasks are submitted in order (1, 2, 3) but a concurrent queue runs them simultaneously. Completion order depends on thread scheduling, CPU load, and task duration. There is NO guaranteed ordering.\n\nCommon Mistake:\nAssuming async tasks on a concurrent queue always complete in submission order.\n\nFix if order matters:\nUse a serial queue, or use async/await with await, or use dependencies in OperationQueue.\n\nInterview Answer:\nConcurrent queues start tasks in FIFO order but run them in parallel. Completion order is non-deterministic. If output order matters, use a serial queue or coordination mechanisms.",
+          "color": "#45B7AA"
+        },
+        {
+          "id": 53,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (DispatchGroup with async tasks)",
+          "answer": "Code:\nlet group = DispatchGroup()\nlet queue = DispatchQueue.global()\n\ngroup.enter()\nqueue.async {\n    print(\"Task 1\")\n    // Missing group.leave()!\n}\n\ngroup.enter()\nqueue.async {\n    print(\"Task 2\")\n    group.leave()\n}\n\ngroup.notify(queue: .main) {\n    print(\"Done\")\n}\n\nOutput:\nTask 1\nTask 2\n// \"Done\" is NEVER printed\n\nExplanation:\ngroup.enter() increments the group count by 1.\ngroup.leave() decrements it.\ngroup.notify fires only when count reaches 0.\nTask 1 calls group.enter() but never calls group.leave().\nThe group count stays at 1 forever.\nnotify() never fires.\n\nFix: Always pair every enter() with a leave(), even in error paths.\n\nInterview Answer:\nEvery group.enter() must be paired with exactly one group.leave(). Missing a leave() keeps the group's count above zero permanently, so notify() never triggers. This is a common real-world bug causing UI to never update after loading.",
+          "color": "#26A69A"
+        },
+        {
+          "id": 54,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Main thread sync dispatch)",
+          "answer": "Code:\nprint(\"1\")\nDispatchQueue.main.sync {\n    print(\"2\")\n}\nprint(\"3\")\n\nOutput: DEADLOCK — prints \"1\" then freezes\n\nExplanation:\n1. Prints \"1\" on the main thread\n2. Calls sync on the main queue from the main thread\n3. The main thread blocks, waiting for the sync block to execute\n4. The sync block needs the main thread to execute\n5. Main thread is blocked → sync block can never start → deadlock\n\nSafe version:\nDispatchQueue.main.async { // Not sync!\n    print(\"2\")\n}\n\nWhere sync on main IS safe:\nCalled from a background thread:\nDispatchQueue.global().async {\n    // Background thread\n    DispatchQueue.main.sync { // OK — different thread\n        print(\"UI update\")\n    }\n}\n\nInterview Answer:\nCalling DispatchQueue.main.sync from the main thread causes an immediate deadlock. The main thread blocks itself waiting for a task it can never execute. Always use async when dispatching to the current queue.",
+          "color": "#00897B"
+        },
+        {
+          "id": 55,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Serial queue async ordering)",
+          "answer": "Code:\nlet serial = DispatchQueue(label: \"com.app.serial\")\n\nserial.async { print(\"A\") }\nserial.async { print(\"B\") }\nserial.async { print(\"C\") }\n\nprint(\"D\")\n\nOutput:\nD\nA\nB\nC\n\nExplanation:\nAll three serial.async calls submit tasks to the serial queue without blocking. The current thread (likely main thread) continues immediately.\n\"D\" prints first because it's on the current thread.\nThen A, B, C print in order on the serial queue — one at a time, in submission order.\n\nKey Insight:\nasync means \"submit and return immediately.\" The caller keeps running. The serial queue runs tasks in order but on its own thread.\n\nVariant — what if you add print(\"E\") after async blocks?\nStill: D first, then A, B, C, then E is never guaranteed between D and A.\n\nInterview Answer:\nasync tasks are queued without blocking the caller. The current thread continues, so synchronous code after async calls often runs before the async tasks. Serial queues run tasks in FIFO order after the caller returns.",
+          "color": "#00796B"
+        },
+        {
+          "id": 56,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Barrier on global queue)",
+          "answer": "Code:\nlet global = DispatchQueue.global()\n\nglobal.async { print(\"Read 1\") }\nglobal.async { print(\"Read 2\") }\nglobal.async(flags: .barrier) { print(\"WRITE\") }\nglobal.async { print(\"Read 3\") }\n\nOutput: Unpredictable — barrier has NO effect on global queues!\n\nExplanation:\nBarriers only work on PRIVATE concurrent queues (queues you create yourself).\nOn global queues, the .barrier flag is IGNORED.\nSo all four tasks run concurrently with no guaranteed order.\n\nFix:\nlet privateQueue = DispatchQueue(label: \"com.app.rw\", attributes: .concurrent)\nprivateQueue.async { print(\"Read 1\") }\nprivateQueue.async { print(\"Read 2\") }\nprivateQueue.async(flags: .barrier) { print(\"WRITE\") } // Works here\nprivateQueue.async { print(\"Read 3\") }\n\nWith a private concurrent queue, WRITE runs alone after Read 1 and Read 2 finish, then Read 3 starts.\n\nInterview Answer:\nBarriers are only effective on private concurrent queues. Using .barrier on DispatchQueue.global() has no effect — the barrier is silently ignored. Always create your own queue when using barriers.",
+          "color": "#006064"
+        },
+        {
+          "id": 57,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (DispatchSemaphore misuse)",
+          "answer": "Code:\nlet semaphore = DispatchSemaphore(value: 0)\n\nDispatchQueue.main.async {\n    print(\"Task\")\n    semaphore.signal()\n}\n\nsemaphore.wait() // Called on main thread!\nprint(\"Done\")\n\nOutput: DEADLOCK — freezes after nothing prints\n\nExplanation:\n1. Async task is submitted to main queue\n2. semaphore.wait() blocks the main thread\n3. The async task on main queue tries to run — but main thread is blocked by wait()\n4. signal() can never be called\n5. wait() blocks forever → deadlock\n\nFix:\nCall semaphore.wait() only from background threads, never the main thread:\nDispatchQueue.global().async {\n    semaphore.wait()\n    print(\"After signal\")\n}\n\nReal Pattern:\nDispatchQueue.global().async {\n    semaphore.wait()\n    // Do protected work\n    semaphore.signal()\n}\n\nInterview Answer:\nNever call semaphore.wait() on the main thread if the signal comes from a task dispatched to the main queue. The main thread blocks itself, preventing the signaling task from ever running. Always wait() on background threads.",
+          "color": "#00838F"
+        },
+        {
+          "id": 58,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Async/await Task ordering)",
+          "answer": "Code:\nprint(\"1\")\n\nTask {\n    print(\"2\")\n    await Task.yield()\n    print(\"3\")\n}\n\nprint(\"4\")\n\nOutput:\n1\n4\n2\n3\n\nExplanation:\n1. \"1\" prints synchronously\n2. Task { } is created — but it doesn't run immediately. It schedules async work.\n3. \"4\" prints synchronously on current thread\n4. Task gets a chance to run: prints \"2\"\n5. Task.yield() voluntarily suspends, letting other tasks run\n6. Task resumes: prints \"3\"\n\nKey Insight:\nTask { } schedules work asynchronously. Code after Task { } continues synchronously before the task body begins. This is like async in GCD — submit and return.\n\nInterview Answer:\nTask { } submits work asynchronously. Synchronous code after the Task creation always runs before the task body starts. Task.yield() explicitly suspends to give other tasks a turn, similar to Thread.sleep but cooperative.",
+          "color": "#0097A7"
+        },
+        {
+          "id": 59,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Race condition on a counter)",
+          "answer": "Code:\nvar counter = 0\nlet queue = DispatchQueue.global()\n\nfor _ in 0..<1000 {\n    queue.async {\n        counter += 1\n    }\n}\n\n// After some time...\nprint(counter)\n\nOutput: Unpredictable — anywhere between 1 and 1000, rarely exactly 1000\n\nExplanation:\ncounter += 1 is NOT atomic. It expands to:\n1. Read counter\n2. Add 1\n3. Write result\n\nMultiple threads can read the same value before any writes complete, causing increments to be lost.\n\nExample of lost update:\nThread A reads 0, Thread B reads 0, both add 1, both write 1. Counter = 1 instead of 2.\n\nSolutions:\n1. Serial queue: queue.async { counter += 1 }\n2. OSAtomicIncrement or Atomics package\n3. Actor: actor SafeCounter { var count = 0; func inc() { count += 1 } }\n\nInterview Answer:\nThis is a classic race condition. Compound operations like += are not atomic. Multiple threads can read the same stale value and each write 1 increment instead of their own. Fix with a serial queue, lock, or actor.",
+          "color": "#00ACC1"
+        },
+        {
+          "id": 60,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Operation dependency and cancellation)",
+          "answer": "Code:\nlet queue = OperationQueue()\nlet opA = BlockOperation { print(\"A\") }\nlet opB = BlockOperation { print(\"B\") }\nlet opC = BlockOperation { print(\"C\") }\n\nopB.addDependency(opA)\nopC.addDependency(opB)\n\nopA.cancel()\n\nqueue.addOperations([opA, opB, opC], waitUntilFinished: true)\n\nOutput:\nB\nC\n(A never prints)\n\nExplanation:\n1. opA is cancelled before being added to the queue\n2. A cancelled-before-start operation never executes its body — \"A\" never prints\n3. opB depends on opA. When opA finishes (via cancellation), opB's dependency is satisfied\n4. opB runs and prints \"B\"\n5. opC's dependency (opB) is satisfied, opC runs and prints \"C\"\n\nKey Insight:\nCancelled operations still satisfy dependencies. A dependency is fulfilled when the operation finishes OR is cancelled.\n\nInterview Answer:\nCancelling an operation before it starts prevents its block from executing, but it still satisfies dependencies. Dependent operations must check their dependencies' isCancelled state if they need to abort on parent failure.",
+          "color": "#00BCD4"
+        }
+      ]
+    },
+    "page_7": {
+      "page": 7,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 61,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (async let parallel execution)",
+          "answer": "Code:\nfunc run() async {\n    print(\"Start\")\n    async let a = fetchA() // Returns \"A\" after 2s\n    async let b = fetchB() // Returns \"B\" after 1s\n    let results = await (a, b)\n    print(results.0)\n    print(results.1)\n    print(\"End\")\n}\n\nOutput (after ~2 seconds):\nStart\nA\nB\nEnd\n\nExplanation:\nasync let starts both fetchA and fetchB immediately and in parallel.\nfetchB finishes first (1s) but results wait for BOTH to complete.\nawait (a, b) suspends until both are ready (~2 seconds total, not 3s).\nResults are in original order: A, then B — regardless of which finished first.\n\nKey Insight:\nasync let is structured parallelism. Total wait = max(duration_A, duration_B), not sum.\n\nCommon Mistake:\nUsing sequential await instead:\nlet a = await fetchA() // 2s\nlet b = await fetchB() // then 1s\n// Total: 3 seconds — no parallelism!\n\nInterview Answer:\nasync let launches tasks in parallel immediately. await on the tuple waits for all to complete. Total time is the maximum of individual durations, not their sum. This is how to achieve parallelism with async/await.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 62,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Actor from non-async context)",
+          "answer": "Code:\nactor Counter {\n    var count = 0\n    func increment() { count += 1 }\n    func getCount() -> Int { count }\n}\n\nlet counter = Counter()\n\n// Synchronous context:\ncounter.increment() // ERROR!\nprint(counter.count) // ERROR!\n\nOutput: COMPILE ERROR\n\nError messages:\n- Expression is 'async' but is not marked with 'await'\n- Actor-isolated property 'count' can not be referenced from a non-isolated context\n\nFix:\n// Must use async context:\nTask {\n    await counter.increment()\n    print(await counter.getCount()) // Prints: 1\n}\n\nWhy this matters:\nThe compiler enforces that you can't accidentally access actor state from synchronous, non-isolated code. This is actor isolation at work — preventing data races at compile time.\n\nInterview Answer:\nAccessing actor members from a non-async (synchronous) context is a compile error. The Swift compiler enforces that all cross-actor access uses await. This provides compile-time data race prevention, unlike runtime-only GCD approaches.",
+          "color": "#9D4EDD"
+        },
+        {
+          "id": 63,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (QoS priority and execution order)",
+          "answer": "Code:\nDispatchQueue.global(qos: .background).async {\n    print(\"Background\")\n}\nDispatchQueue.global(qos: .userInteractive).async {\n    print(\"UserInteractive\")\n}\nDispatchQueue.global(qos: .utility).async {\n    print(\"Utility\")\n}\n\nExpected (but NOT guaranteed) output:\nUserInteractive\nUtility\nBackground\n\nExplanation:\nHigher QoS tasks receive more CPU time and tend to execute first.\nHowever, the actual order is NOT deterministic.\nIf the background task gets scheduled before the others are submitted, it may run first.\nQoS is a hint to the scheduler, not a strict ordering guarantee.\n\nKey Insight:\nQoS affects scheduling priority and energy impact, not execution order.\nFor strict ordering, use serial queues or dependencies.\n\nReal World:\nHigh QoS tasks usually complete faster in practice, making the app feel more responsive. But never rely on QoS for ordering logic.\n\nInterview Answer:\nQoS sets scheduling priority — higher QoS tasks tend to run sooner and get more CPU resources, but execution order is not guaranteed. Use serial queues or OperationQueue dependencies for strict ordering requirements.",
+          "color": "#7B2FBE"
+        },
+        {
+          "id": 64,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (DispatchGroup with sync task)",
+          "answer": "Code:\nlet group = DispatchGroup()\nlet queue = DispatchQueue.global()\n\nqueue.async(group: group) {\n    print(\"Async Task\")\n    Thread.sleep(forTimeInterval: 1)\n}\n\ngroup.wait(timeout: .now() + 0.5)\nprint(\"After wait\")\n\nOutput:\nAfter wait (after 0.5 seconds)\nAsync Task (around 0.5s, order with 'After wait' may vary)\n\nExplanation:\ngroup.wait(timeout:) waits for at most 0.5 seconds.\nThe async task takes 1 second to complete.\nAfter 0.5s timeout, wait() returns even though the task is still running.\n\"After wait\" prints immediately after the timeout.\n\"Async Task\" prints about 0.5 seconds later when the task finishes.\n\nThe return value of wait(timeout:) is .timedOut (not .success).\n\nFix for guaranteed completion:\nlet result = group.wait(timeout: .now() + 2.0)\nif result == .timedOut { handleTimeout() }\n\nInterview Answer:\nDispatchGroup.wait(timeout:) returns after the timeout even if tasks are still running. Check the return value (.success or .timedOut) to know if all tasks completed in time. Always handle the timeout case.",
+          "color": "#E040FB"
+        },
+        {
+          "id": 65,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Retain cycle in async Task)",
+          "answer": "Code:\nclass ViewController: UIViewController {\n    var task: Task<Void, Never>?\n\n    func loadData() {\n        task = Task {\n            let data = await fetchData()\n            self.updateUI(data) // Strong capture of self!\n        }\n    }\n\n    deinit {\n        print(\"ViewController deallocated\")\n        task?.cancel()\n    }\n}\n\nOutput:\n// deinit might NEVER be called\n// ViewController may never deallocate\n\nExplanation:\nThe Task captures self strongly via self.updateUI(data).\nThe task is stored in task (owned by self).\nSelf → task → Task closure → self: retain cycle!\n\nFix using weak self:\ntask = Task { [weak self] in\n    let data = await fetchData()\n    await self?.updateUI(data)\n}\n\nOr cancel the task in viewDidDisappear:\noverride func viewDidDisappear(_ animated: Bool) {\n    super.viewDidDisappear(animated)\n    task?.cancel()\n}\n\nInterview Answer:\nTask closures strongly capture referenced objects by default. If the task stores itself back on the captured object, a retain cycle forms. Use [weak self] inside Task closures and cancel tasks when the owning view or object is dismissed.",
+          "color": "#AA00FF"
+        },
+        {
+          "id": 66,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Thread-unsafe singleton access)",
+          "answer": "Code:\nclass Config {\n    static var shared = Config()\n    var theme = \"light\"\n}\n\n// Thread A:\nDispatchQueue.global().async {\n    Config.shared.theme = \"dark\"\n}\n\n// Thread B:\nDispatchQueue.global().async {\n    print(Config.shared.theme)\n}\n\nOutput: Unpredictable — \"light\" OR \"dark\" OR CRASH\n\nExplanation:\nTwo threads concurrently access and modify Config.shared.theme.\nThis is a data race on a class reference type.\nIn Swift 5.10+ with strict concurrency checking, this is a compiler warning/error.\nAt runtime, it can cause torn reads, corrupted state, or crashes.\n\nFix Option 1 — Serial Queue:\nclass Config {\n    static let shared = Config()\n    private let queue = DispatchQueue(label: \"config\")\n    private var _theme = \"light\"\n    var theme: String {\n        get { queue.sync { _theme } }\n        set { queue.async(flags: .barrier) { self._theme = newValue } }\n    }\n}\n\nFix Option 2 — Actor:\nactor Config {\n    static let shared = Config()\n    var theme = \"light\"\n}\n\nInterview Answer:\nConcurrent read/write access to a class property without synchronization is a data race — a serious bug. Fix with a private serial queue + barrier, or redesign as an actor for compile-time safety.",
+          "color": "#D500F9"
+        },
+        {
+          "id": 67,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (asyncAfter cancellation attempt)",
+          "answer": "Code:\nvar workItem: DispatchWorkItem?\n\nfunc scheduleWork() {\n    workItem?.cancel() // Cancel previous\n    workItem = DispatchWorkItem {\n        print(\"Executing\")\n    }\n    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0, execute: workItem!)\n}\n\nscheduleWork()\nscheduleWork() // Called 0.1s later\n\nOutput: Nothing is printed (\"Executing\" never runs)\n\nExplanation:\n1. First call creates workItem and schedules after 1s\n2. Second call (0.1s later) cancels the first workItem\n3. Second call creates a new workItem — but the FIRST workItem was captured by asyncAfter already\n4. The new workItem is scheduled via asyncAfter again\n\nWait — there's a subtle bug! After line 2 cancels the old item, line 3 replaces workItem. The second asyncAfter captures the new workItem. So actually:\n- First workItem is cancelled → doesn't print\n- Second workItem runs after 1s → prints \"Executing\"\n\nFinal Output: \"Executing\" (once, after ~1.1s)\n\nInterview Answer:\nasyncAfter captures the DispatchWorkItem at scheduling time. Cancel the old item before scheduling a new one. This pattern is correct for debouncing: cancel-then-reschedule ensures only the latest call executes.",
+          "color": "#FF00E4"
+        },
+        {
+          "id": 68,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (maxConcurrentOperationCount = 1 vs serial queue)",
+          "answer": "Code — OperationQueue:\nlet opQueue = OperationQueue()\nopQueue.maxConcurrentOperationCount = 1\nopQueue.addOperation { print(\"Op A\") }\nopQueue.addOperation { print(\"Op B\") }\nopQueue.addOperation { print(\"Op C\") }\n\nCode — Serial Queue:\nlet serial = DispatchQueue(label: \"com.serial\")\nserial.async { print(\"A\") }\nserial.async { print(\"B\") }\nserial.async { print(\"C\") }\n\nBoth Outputs: Always A, B, C in order\n\nSo what's the difference?\n\n1. Cancellation: OperationQueue supports cancelAllOperations(). Serial GCD queues do not.\n\n2. Dependencies: OperationQueue supports addDependency() across queues. GCD has none.\n\n3. KVO: Operation states are KVO-observable. GCD tasks are not.\n\n4. Thread: maxConcurrentOperationCount = 1 does NOT guarantee the same thread for each operation. A serial GCD queue uses the same thread implicitly (implementation detail, not guaranteed).\n\n5. Pause: OperationQueue can be suspended (isSuspended). GCD serial queues cannot be paused after tasks are submitted.\n\nInterview Answer:\nmaxConcurrentOperationCount = 1 makes an OperationQueue behave serially, but it's still an OperationQueue — you get cancellation, dependencies, and pause support. A serial GCD queue is simpler but less flexible.",
+          "color": "#7209B7"
+        },
+        {
+          "id": 69,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Task cancellation propagation)",
+          "answer": "Code:\nfunc parent() async throws {\n    try await withThrowingTaskGroup(of: Void.self) { group in\n        group.addTask {\n            try await child1() // Takes 5 seconds\n        }\n        group.addTask {\n            try await child2() // Throws after 1 second\n        }\n        try await group.waitForAll()\n    }\n}\n\nfunc child2() async throws {\n    try await Task.sleep(for: .seconds(1))\n    throw URLError(.badURL)\n}\n\nOutput (after 1 second):\nchild2 throws error\nchild1 receives cancellation signal (Task.isCancelled = true)\nparent() propagates the error\n\nExplanation:\n1. Both child1 and child2 start simultaneously\n2. child2 throws after 1 second\n3. withThrowingTaskGroup cancels ALL remaining tasks in the group\n4. child1 receives cancellation (isCancelled = true / CancellationError thrown at next await)\n5. The group rethrows child2's error from parent()\n\nInterview Answer:\nIn withThrowingTaskGroup, if any child task throws, the group immediately cancels all remaining child tasks and rethrows the error. This is structured concurrency's automatic cleanup — no manual cancellation needed.",
+          "color": "#560BAD"
+        },
+        {
+          "id": 70,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Actor reentrancy trap)",
+          "answer": "Code:\nactor ImageCache {\n    var cache: [String: UIImage] = [:]\n\n    func image(for url: String) async -> UIImage {\n        if let cached = cache[url] {\n            return cached\n        }\n        // Actor suspends here:\n        let downloaded = await download(url)\n        // ⚠️ Another task may have already cached this!\n        cache[url] = downloaded\n        return downloaded\n    }\n}\n\nOutput: Image may be downloaded TWICE for the same URL!\n\nExplanation:\n1. Task A calls image(for: \"avatar\") — cache miss, starts downloading\n2. Task A suspends at await download(url)\n3. Task B calls image(for: \"avatar\") — also sees cache miss (A hasn't written yet)\n4. Task B also starts downloading the same URL\n5. Both tasks download the same image unnecessarily\n\nFix — re-check cache after await:\nlet downloaded = await download(url)\nif cache[url] == nil { // Re-check before writing\n    cache[url] = downloaded\n}\nreturn cache[url] ?? downloaded\n\nBetter Fix — in-progress tracking:\nvar inProgress: [String: Task<UIImage, Never>] = [:]\n\nInterview Answer:\nActor reentrancy allows multiple tasks to interleave at suspension points. State assumptions made before an await may be invalid after it. Always re-check actor state after every await, especially for cache-check-then-fetch patterns.",
+          "color": "#480CA8"
+        }
+      ]
+    },
+    "page_8": {
+      "page": 8,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 71,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "How do you convert a delegate callback to async/await?",
+          "answer": "Use withCheckedContinuation to bridge a one-time delegate callback into an async function.\n\nExample — CLLocationManager one-shot location:\nclass LocationFetcher: NSObject, CLLocationManagerDelegate {\n    private var continuation: CheckedContinuation<CLLocation, Error>?\n    private let manager = CLLocationManager()\n\n    func fetchLocation() async throws -> CLLocation {\n        return try await withCheckedThrowingContinuation { cont in\n            self.continuation = cont\n            manager.delegate = self\n            manager.requestLocation()\n        }\n    }\n\n    func locationManager(_ manager: CLLocationManager,\n                         didUpdateLocations locations: [CLLocation]) {\n        continuation?.resume(returning: locations.first!)\n        continuation = nil\n    }\n\n    func locationManager(_ manager: CLLocationManager,\n                         didFailWithError error: Error) {\n        continuation?.resume(throwing: error)\n        continuation = nil\n    }\n}\n\n// Usage:\nlet location = try await LocationFetcher().fetchLocation()\n\nReal Project Example:\nWrap CoreBluetooth, AVCaptureSession, or any old-style delegate API into clean async functions.\n\nInterview Answer:\nUse withCheckedContinuation (or withCheckedThrowingContinuation) to bridge one-time delegate callbacks. Store the continuation, call resume() in the delegate method. Never call resume() more than once.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 72,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Concurrent writes to Dictionary)",
+          "answer": "Code:\nvar dict = [String: Int]()\nlet queue = DispatchQueue.global()\n\nfor i in 0..<100 {\n    queue.async {\n        dict[\"key\\(i)\"] = i\n    }\n}\n\nOutput: CRASH or UNDEFINED BEHAVIOR\n\nExplanation:\nDictionary in Swift is NOT thread-safe.\nMultiple concurrent writes (and reads during writes) cause heap corruption.\nSwift's runtime will detect this and crash with EXC_BAD_ACCESS or a similar error.\n\nFix 1 — Serial queue:\nlet serialQueue = DispatchQueue(label: \"com.dict\")\nfor i in 0..<100 {\n    serialQueue.async { dict[\"key\\(i)\"] = i }\n}\n\nFix 2 — Concurrent queue with barrier:\nlet concurrentQueue = DispatchQueue(label: \"com.dict\", attributes: .concurrent)\nfor i in 0..<100 {\n    concurrentQueue.async(flags: .barrier) {\n        dict[\"key\\(i)\"] = i\n    }\n}\n\nFix 3 — Actor:\nactor SafeDict {\n    var dict: [String: Int] = [:]\n    func set(key: String, value: Int) { dict[key] = value }\n}\n\nInterview Answer:\nSwift's Dictionary is not thread-safe. Concurrent writes cause data corruption or crashes. Protect dictionary mutations with a serial queue, barrier writes on a concurrent queue, or an actor.",
+          "color": "#FF924C"
+        },
+        {
+          "id": 73,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the difference between weak self in GCD closure vs async Task?",
+          "answer": "In GCD closures:\nweak self is commonly needed to prevent retain cycles when a closure captures self and self holds the queue or result.\n\nGCD example:\nDispatchQueue.global().async { [weak self] in\n    let data = self?.loadData()\n    DispatchQueue.main.async { [weak self] in\n        self?.updateUI(data)\n    }\n}\n\nIn async Tasks:\nTask { } inherits the actor context and captures self strongly by default.\nweak self is still a good practice when self owns the Task.\n\nTask example:\nclass VC: UIViewController {\n    var task: Task<Void, Never>?\n    func load() {\n        task = Task { [weak self] in\n            let data = await self?.fetch()\n            await self?.updateUI(data)\n        }\n    }\n    deinit { task?.cancel() }\n}\n\nKey Difference:\nIn GCD closures, weak self prevents the closure from extending self's lifetime.\nIn Tasks on @MainActor classes, self is automatically retained by the actor for the Task's duration — but you can still create retain cycles if Task is stored on self.\n\nInterview Answer:\nweak self in GCD closures prevents retain cycles. In Swift Concurrency, Task inherits actor context and can keep self alive. Use [weak self] in Tasks that are stored as properties, and always cancel tasks in deinit to prevent leaks.",
+          "color": "#FFCA3A"
+        },
+        {
+          "id": 74,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Async function called without await)",
+          "answer": "Code:\nfunc fetchData() async -> String {\n    return \"Result\"\n}\n\nfunc callIt() {\n    let result = fetchData() // Missing await!\n    print(result)\n}\n\nOutput: COMPILE ERROR\n\"Expression is 'async' but is not marked with 'await'\"\n\nExplanation:\nAsync functions MUST be called with await.\nWithout await, the compiler rejects the call.\nThis is a key safety feature of Swift Concurrency — you can't accidentally ignore async work.\n\nFix 1 — Mark caller as async:\nfunc callIt() async {\n    let result = await fetchData()\n    print(result)\n}\n\nFix 2 — Use Task from sync context:\nfunc callIt() {\n    Task {\n        let result = await fetchData()\n        print(result)\n    }\n}\n\nContrast with GCD:\nWith GCD closures, there's no compiler enforcement. You could accidentally call an async operation synchronously and get incorrect behavior with no warning.\n\nInterview Answer:\nCalling an async function without await is a compile error in Swift Concurrency. This is a key advantage over GCD: the compiler enforces correct async usage. Use Task to call async functions from synchronous contexts.",
+          "color": "#8AC926"
+        },
+        {
+          "id": 75,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "How does Swift Concurrency prevent Thread Explosion?",
+          "answer": "GCD's thread explosion problem:\nWhen tasks block threads (e.g., semaphore.wait()), GCD creates new threads to keep other work moving. With 500 tasks all blocking, you get 500 threads — consuming ~250MB of stack memory.\n\nSwift Concurrency's solution — Cooperative Thread Pool:\nThe Swift runtime maintains a limited thread pool (usually equal to CPU core count).\nWhen a task hits an await, it SUSPENDS — it does NOT block the thread.\nThe thread is immediately freed to run other tasks.\nWhen the awaited value is ready, the task resumes on any available thread.\n\nExample:\nfor _ in 0..<1000 {\n    Task {\n        let data = await fetchData() // Suspends, doesn't block\n        process(data)\n    }\n}\n// Only 8 threads used (on 8-core device), not 1000!\n\nReal Project Example:\nAn app making 100 parallel API calls uses only 8 threads instead of 100, because each await suspends cooperatively.\n\nInterview Answer:\nSwift Concurrency uses a cooperative thread pool sized to CPU cores. await suspends tasks without blocking threads, so threads are reused. Unlike GCD semaphore blocking, this prevents thread explosion and keeps memory usage constant.",
+          "color": "#1982C4"
+        },
+        {
+          "id": 76,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is the .task modifier in SwiftUI?",
+          "answer": "The .task modifier in SwiftUI starts an async Task when a view appears and automatically cancels it when the view disappears.\n\nCode:\nstruct ProductListView: View {\n    @State private var products: [Product] = []\n\n    var body: some View {\n        List(products) { ProductRow($0) }\n        .task {\n            do {\n                products = try await productService.fetchAll()\n            } catch {\n                print(error)\n            }\n        }\n    }\n}\n\nKey Behaviors:\n- Task starts when view appears (like onAppear)\n- Task is cancelled when view disappears (like onDisappear + task.cancel)\n- No need to manage Task lifecycle manually\n- Runs on the MainActor by default\n\nReal Project Example:\nEvery screen in a SwiftUI app uses .task to load its data. Navigation away automatically cancels in-flight network requests.\n\nInterview Answer:\n.task in SwiftUI is the recommended way to start async work tied to a view's lifecycle. It automatically starts on appear and cancels on disappear, eliminating manual Task management and preventing resource leaks.",
+          "color": "#6A4C93"
+        },
+        {
+          "id": 77,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is Task.sleep?",
+          "answer": "Task.sleep suspends the current task for a specified duration WITHOUT blocking the thread. This is the async/await equivalent of Thread.sleep, but cooperative.\n\nCode (iOS 16+):\ntry await Task.sleep(for: .seconds(2))\n\nCode (iOS 15):\ntry await Task.sleep(nanoseconds: 2_000_000_000)\n\nDifference from Thread.sleep:\nThread.sleep(forTimeInterval: 2) — BLOCKS the thread, wastes CPU\nTask.sleep(for: .seconds(2)) — SUSPENDS the task, thread is freed\n\nReal Project Example:\nIn an OTP resend feature, show a countdown and allow resend after 60 seconds:\nfor remaining in stride(from: 60, to: 0, by: -1) {\n    countdownLabel = \"Resend in \\(remaining)s\"\n    try await Task.sleep(for: .seconds(1))\n}\n\nAlso useful for:\n- Retry delays in networking\n- Animation sequencing\n- Simulated loading in previews\n\nInterview Answer:\nTask.sleep suspends the task cooperatively without blocking any thread. Unlike Thread.sleep, it integrates with cancellation — if the task is cancelled during sleep, a CancellationError is thrown.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 78,
+          "category": "gcd_advanced",
+          "difficulty": "intermediate",
+          "question": "What is NSLock and when should you use it?",
+          "answer": "NSLock is a basic mutual exclusion lock. It ensures only one thread executes a critical section at a time.\n\nCode:\nlet lock = NSLock()\n\nfunc updateBalance(amount: Double) {\n    lock.lock()\n    defer { lock.unlock() }\n    balance += amount\n}\n\nNSLock variants:\n- NSLock — basic mutex\n- NSRecursiveLock — allows same thread to lock multiple times\n- NSCondition — lock + condition variable\n- NSConditionLock — lock with integer conditions\n\nDeadlock risk:\nlet lock = NSLock()\nlock.lock()\nlock.lock() // DEADLOCK — NSLock is non-recursive!\n// Fix: Use NSRecursiveLock for recursive calls\n\nReal Project Example:\nProtect a shared mutable array in a legacy Objective-C compatible component where actors aren't available.\n\nWhen to use:\n- Legacy Obj-C code\n- Non-async contexts\n- Fine-grained locking needs\n- When actor overhead is undesirable\n\nInterview Answer:\nNSLock provides mutual exclusion for critical sections. Use defer to guarantee unlock even if an exception occurs. Prefer serial queues or actors in new Swift code — NSLock is better for legacy or Obj-C-compatible contexts.",
+          "color": "#FF924C"
+        },
+        {
+          "id": 79,
+          "category": "gcd_advanced",
+          "difficulty": "advanced",
+          "question": "What is the difference between concurrentPerform and async?",
+          "answer": "DispatchQueue.concurrentPerform (formerly dispatch_apply) runs a fixed number of iterations concurrently and BLOCKS until all complete — like a parallel for loop.\n\nCode:\nDispatchQueue.concurrentPerform(iterations: 100) { index in\n    processItem(at: index)\n}\n// This line runs ONLY after all 100 iterations finish\nprint(\"All done\")\n\nvs async:\nfor i in 0..<100 {\n    DispatchQueue.global().async { processItem(at: i) }\n}\n// This line runs IMMEDIATELY — work may not be done!\nprint(\"Submitted\") // Not \"All done\"\n\nKey Differences:\nconcurrentPerform:\n- Blocking (waits for all iterations)\n- Designed for data parallelism\n- No need for DispatchGroup\n- Optimal thread usage (GCD balances iterations)\n\nasync loop:\n- Non-blocking\n- Order unpredictable\n- Requires DispatchGroup to wait for completion\n\nReal Project Example:\nProcess 1000 image thumbnails in parallel before showing a grid:\nDispatchQueue.concurrentPerform(iterations: images.count) { i in\n    thumbnails[i] = resize(images[i])\n}\n// thumbnails is fully populated here\n\nInterview Answer:\nconcurrentPerform is a blocking parallel loop that automatically distributes iterations across available threads. It's ideal for compute-intensive data parallelism where you need all results before continuing.",
+          "color": "#FFCA3A"
+        },
+        {
+          "id": 80,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is an Executor in Swift Concurrency?",
+          "answer": "An Executor is the underlying mechanism that determines how and where tasks run. Actors have their own serial executor that serializes task execution.\n\nTypes of Executors:\n1. SerialExecutor — actors use this (one task at a time)\n2. GlobalConcurrentExecutor — default for Tasks\n3. MainActorExecutor — runs on the main thread\n\nCustom Executor (advanced):\nfinal class MyExecutor: SerialExecutor {\n    func enqueue(_ job: consuming ExecutorJob) {\n        // Schedule job on your custom infrastructure\n    }\n    func asUnownedSerialExecutor() -> UnownedSerialExecutor {\n        UnownedSerialExecutor(ordinary: self)\n    }\n}\n\nactor MyActor {\n    let executor = MyExecutor()\n    nonisolated var unownedExecutor: UnownedSerialExecutor {\n        executor.asUnownedSerialExecutor()\n    }\n}\n\nReal Project Example:\nIntegrate Swift Concurrency with an existing event loop (like a game engine or custom dispatch system) using a custom executor.\n\nInterview Answer:\nExecutors determine where and how tasks and actor jobs run. Swift Concurrency provides built-in executors (global, main, actor). Custom executors (Swift 5.9+) allow integrating the Swift runtime with custom threading infrastructure.",
+          "color": "#8AC926"
+        }
+      ]
+    },
+    "page_9": {
+      "page": 9,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 81,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is Strict Concurrency Checking in Swift 6?",
+          "answer": "Swift 6 introduces strict concurrency checking that makes data-race safety a compile-time guarantee. Any code that could cause a data race is a compiler error, not just a warning.\n\nKey Changes in Swift 6:\n- All types crossing concurrency boundaries must be Sendable\n- Actor isolation violations are errors\n- Mutable global state is forbidden unless protected\n- @MainActor required for UI code is enforced\n\nExample — Swift 5 (warning):\nvar sharedState = 0 // Mutable global — warning in Swift 5\nTask { sharedState += 1 } // Data race — warning\n\nExample — Swift 6 (compile error):\nvar sharedState = 0 // ERROR: Global variable is not concurrency-safe\n\nFix for Swift 6:\nnonisolated(unsafe) var sharedState = 0 // Opt out with explicit annotation\n// OR\nactor StateHolder { var value = 0 } // Proper fix\n\nMigration Steps:\n1. Enable SWIFT_STRICT_CONCURRENCY = targeted (Xcode setting)\n2. Fix warnings gradually\n3. Enable complete checking\n4. Upgrade to Swift 6 mode\n\nInterview Answer:\nSwift 6 makes concurrency safety a compile-time guarantee. Data races that were runtime bugs become compile errors. Migrate by enabling strict concurrency warnings incrementally and fixing Sendable, actor isolation, and global state issues.",
+          "color": "#4ECDC4"
+        },
+        {
+          "id": 82,
+          "category": "gcd_fundamentals",
+          "difficulty": "beginner",
+          "question": "What is the difference between DispatchQueue.global() and a custom queue?",
+          "answer": "DispatchQueue.global() returns a shared system concurrent queue with a specified QoS. Custom queues are created by you with specific labels and attributes.\n\nGlobal Queue:\nDispatchQueue.global(qos: .userInitiated).async {\n    fetchData()\n}\n- Shared system resource\n- Concurrent by default\n- Cannot use barriers effectively\n- Limited control\n\nCustom Queue:\nlet myQueue = DispatchQueue(\n    label: \"com.myapp.data\",\n    qos: .userInitiated,\n    attributes: .concurrent\n)\nmyQueue.async(flags: .barrier) { writeData() }\n- Private to your code\n- Serial or concurrent\n- Supports barriers\n- Full control over label, QoS, target queue\n\nReal Project Example:\nA networking layer uses a private concurrent queue for request/response operations with barriers for cache writes. Global queues are used for one-off background tasks.\n\nInterview Answer:\nGlobal queues are shared system concurrent queues. Custom queues are private and support barriers. Use custom concurrent queues when you need barriers for read-write synchronization. Use global queues for simple background work.",
+          "color": "#45B7AA"
+        },
+        {
+          "id": 83,
+          "category": "operation_queue",
+          "difficulty": "advanced",
+          "question": "What is a BlockOperation and what is its completion block?",
+          "answer": "BlockOperation is a concrete subclass of Operation that manages concurrent execution of one or more blocks. Unlike a basic closure in a queue, it supports adding multiple blocks and has a completion block.\n\nSingle block:\nlet op = BlockOperation {\n    print(\"Work\")\n}\n\nMultiple blocks (run concurrently within the operation):\nlet op = BlockOperation()\nop.addExecutionBlock { print(\"Block 1\") }\nop.addExecutionBlock { print(\"Block 2\") }\n// Block 1 and 2 run concurrently\n\nCompletion block (runs after all blocks finish):\nop.completionBlock = {\n    DispatchQueue.main.async {\n        print(\"All blocks done\")\n    }\n}\n\nqueue.addOperation(op)\n\nReal Project Example:\nProcess multiple independent data segments in parallel within one logical 'operation', then run a single completion handler.\n\nImportant:\ncompletion block does NOT run on the main thread automatically. Dispatch to main if updating UI.\n\nInterview Answer:\nBlockOperation runs one or more closures as a single Operation. Multiple execution blocks run concurrently within it. The completion block fires when all blocks finish but may run on any thread — dispatch to main for UI work.",
+          "color": "#26A69A"
+        },
+        {
+          "id": 84,
+          "category": "actors",
+          "difficulty": "intermediate",
+          "question": "Can an Actor conform to a Protocol?",
+          "answer": "Yes, actors can conform to protocols. However, protocol methods that are called across actor isolation boundaries must be async, or the protocol itself must be marked with @MainActor or another global actor.\n\nSimple protocol (synchronous):\nprotocol Identifiable {\n    var id: String { get }\n}\n\nactor User: Identifiable {\n    nonisolated let id: String // Must be nonisolated for sync protocol\n    var name: String\n    init(id: String, name: String) {\n        self.id = id; self.name = name\n    }\n}\n\nAsync protocol:\nprotocol DataProvider {\n    func fetchData() async throws -> [Item]\n}\n\nactor NetworkDataProvider: DataProvider {\n    func fetchData() async throws -> [Item] {\n        // Async automatically — no await needed from inside actor\n        try await apiService.getItems()\n    }\n}\n\nReal Project Example:\nAn actor-based repository conforms to a RepositoryProtocol with async methods, allowing easy mocking in tests.\n\nInterview Answer:\nActors can conform to protocols. Synchronous protocol requirements must use nonisolated or be for immutable (let) properties. Async protocol requirements work naturally with actor isolation.",
+          "color": "#00897B"
+        },
+        {
+          "id": 85,
+          "category": "swift_concurrency",
+          "difficulty": "intermediate",
+          "question": "What is the difference between async throws and async rethrows?",
+          "answer": "async throws — the function always throws (callers must always use try)\nasync rethrows — the function only throws if the closure passed to it throws\n\nasync throws:\nfunc fetchUser() async throws -> User {\n    try await apiCall() // This can always throw\n}\n// Must always use try:\nlet user = try await fetchUser()\n\nasync rethrows:\nfunc transform<T>(_ work: () async throws -> T) async rethrows -> T {\n    try await work() // Only throws if 'work' throws\n}\n// Non-throwing closure — no try needed:\nlet result = await transform { return 42 }\n\n// Throwing closure — try required:\nlet result = try await transform { try await fetchData() }\n\nReal Project Example:\nUtility functions like map, forEach on AsyncSequence use rethrows so callers without throwing transforms don't need try.\n\nInterview Answer:\nasync throws always requires try at call site. async rethrows only requires try when the provided closure itself throws. Use rethrows for higher-order async functions that accept closures to avoid forcing unnecessary try on non-throwing usage.",
+          "color": "#00796B"
+        },
+        {
+          "id": 86,
+          "category": "gcd_advanced",
+          "difficulty": "intermediate",
+          "question": "What is a Target Queue in GCD?",
+          "answer": "A target queue is the queue that a custom queue runs its tasks on. Custom queues aren't threads themselves — they ultimately execute on target queues.\n\nCode:\nlet backgroundQueue = DispatchQueue(\n    label: \"com.app.serialWorker\",\n    target: DispatchQueue.global(qos: .background)\n)\n\nUse Cases:\n1. Serializing work on top of a concurrent queue:\nAll tasks on the custom queue are serialized, but they execute on the global background queue's thread pool.\n\n2. Queue hierarchy (funnel pattern):\nMultiple serial queues target one serial queue:\nlet masterSerial = DispatchQueue(label: \"com.app.master\")\nlet workerA = DispatchQueue(label: \"A\", target: masterSerial)\nlet workerB = DispatchQueue(label: \"B\", target: masterSerial)\n// A and B run concurrently with each other but all funnel through masterSerial\n\nReal Project Example:\nFunnel all database operations through a single serial master queue by making each table's queue target the master queue.\n\nInterview Answer:\nTarget queues define where a custom queue's tasks ultimately run. Funneling multiple queues through one serial target queue creates a hierarchy that serializes otherwise parallel work at the target level.",
+          "color": "#006064"
+        },
+        {
+          "id": 87,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "How do you safely update UI from a background operation in OperationQueue?",
+          "answer": "Operations on a background OperationQueue run on background threads. All UIKit updates must be dispatched to the main thread.\n\nPattern 1 — Dispatch inside operation:\nqueue.addOperation {\n    let data = fetchData()\n    DispatchQueue.main.async {\n        self.tableView.reloadData()\n    }\n}\n\nPattern 2 — completionBlock with main dispatch:\nlet op = DataOperation()\nop.completionBlock = {\n    DispatchQueue.main.async {\n        self.updateUI(op.result)\n    }\n}\nqueue.addOperation(op)\n\nPattern 3 — Dependency on OperationQueue.main:\nlet fetchOp = FetchOperation()\nlet displayOp = DisplayOperation() // Must be on main\ndisplayOp.addDependency(fetchOp)\n\nqueue.addOperation(fetchOp)\nOperationQueue.main.addOperation(displayOp) // Runs on main thread\n\nReal Project Example:\nAfter a background image-processing operation completes, add a UIUpdateOperation to OperationQueue.main as a dependent operation.\n\nInterview Answer:\nUI updates from OperationQueue must be dispatched to the main thread. Options: DispatchQueue.main.async inside completionBlock, or add a separate UIUpdate operation to OperationQueue.main as a dependency of the background operation.",
+          "color": "#00838F"
+        },
+        {
+          "id": 88,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is Task Local Values?",
+          "answer": "Task Local Values let you attach data to a task (and its children) without passing it explicitly through function parameters — similar to thread-local storage but for tasks.\n\nCode:\nenum TraceID {\n    @TaskLocal static var current: String = \"none\"\n}\n\nfunc processRequest() async {\n    await TraceID.$current.withValue(\"req-123\") {\n        await handleRequest()\n    }\n}\n\nfunc handleRequest() async {\n    print(TraceID.current) // \"req-123\" — inherited from parent task\n    async let child = subTask()\n    await child\n}\n\nfunc subTask() async {\n    print(TraceID.current) // \"req-123\" — inherited by child task\n}\n\nReal Project Example:\nInject a request ID, user session, or logging context into an entire async call graph without threading it through every function parameter.\n\nUseful for:\n- Distributed tracing (OSLog, Instruments)\n- Request-scoped context (auth token)\n- Testing (inject mock dependencies)\n\nInterview Answer:\nTask Local Values propagate through the task hierarchy automatically. Child tasks inherit values from their parent. They replace the need to pass contextual data through every function in a call chain, making tracing and context injection clean.",
+          "color": "#0097A7"
+        },
+        {
+          "id": 89,
+          "category": "actors",
+          "difficulty": "advanced",
+          "question": "What is actor hopping and why is it a performance concern?",
+          "answer": "Actor hopping occurs when a task switches between multiple actors rapidly. Each hop incurs a scheduling cost because the task must suspend, be enqueued on the target actor, and resume.\n\nExample of excessive hopping:\nlet result = await actorA.getValue()\nawait actorB.process(result)\nawait actorC.store(result)\nawait MainActor.run { update(result) }\n// 4 actor hops in sequence\n\nWhy it matters:\nEach await on a different actor is a context switch. In tight loops or high-frequency operations, this overhead accumulates.\n\nOptimization strategies:\n1. Batch work within one actor before hopping:\nawait actorA.performAllWork() // Do everything in actorA, then hop once\n\n2. Return Sendable values and process locally:\nlet data = await dataActor.getAllData() // One hop, then process locally\nprocess(data) // No actor, no hop\n\n3. nonisolated methods to avoid unnecessary hops:\nnonisolated func helper() { /* no actor needed */ }\n\nReal Project Example:\nA ViewModel that calls five different actor-backed services in sequence will have five hops. Refactor to aggregate data in one service call.\n\nInterview Answer:\nActor hopping is the performance cost of switching between actors. Each hop involves task suspension and re-scheduling. Minimize hops by batching work within actors, using nonisolated functions, and avoiding unnecessary actor crossing in loops.",
+          "color": "#00ACC1"
+        },
+        {
+          "id": 90,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Swift Concurrency vs GCD mixed code)",
+          "answer": "Code:\nprint(\"1\")\n\nDispatchQueue.global().async {\n    print(\"2\")\n    DispatchQueue.main.async {\n        print(\"3\")\n    }\n}\n\nTask {\n    print(\"4\")\n    await MainActor.run {\n        print(\"5\")\n    }\n}\n\nprint(\"6\")\n\nOutput — UNPREDICTABLE but likely:\n1\n6\n4\n2\n5\n3\n(or many other orderings)\n\nExplanation:\n\"1\" and \"6\" are synchronous — always first and second (in order).\nDispatchQueue.global().async and Task { } both schedule async work — their start order relative to each other and to \"6\" is not guaranteed.\n\"2\" prints on a background GCD thread.\n\"4\" prints at Task start — could be before or after \"2\".\n\"3\" and \"5\" both target the main thread — their order depends on which dispatches to main first.\n\nKey Insight:\nGCD and Swift Concurrency can be mixed but produce interleaved non-deterministic execution. Never rely on timing between GCD and Swift Concurrency work.\n\nInterview Answer:\nGCD and Swift Concurrency are not ordered relative to each other. Both schedule async work independently. Mixing them is valid but produces non-deterministic interleaving. Prefer one model per feature or layer of the app.",
+          "color": "#00BCD4"
+        }
+      ]
+    },
+    "page_10": {
+      "page": 10,
+      "page_size": 10,
+      "data": [
+        {
+          "id": 91,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Serial queue with asyncAfter ordering)",
+          "answer": "Code:\nlet serial = DispatchQueue(label: \"com.serial\")\n\nserial.asyncAfter(deadline: .now() + 0.5) { print(\"A\") }\nserial.async { print(\"B\") }\nserial.async { print(\"C\") }\n\nOutput:\nB\nC\nA\n\nExplanation:\nserial.async { print(\"B\") } and serial.async { print(\"C\") } are submitted immediately to the serial queue and run in order.\nasyncAfter delays submission of the \"A\" task by 0.5 seconds — it's NOT in the queue yet.\nB and C execute first (immediately), then A executes after 0.5 seconds.\n\nKey Insight:\nasyncAfter doesn't submit the task to the queue immediately — it waits until the deadline, THEN submits. The task runs after already-queued tasks only if they were submitted first.\n\nVariant:\nIf B takes 2 seconds:\nserial.async { Thread.sleep(forTimeInterval: 2); print(\"B\") }\nserial.asyncAfter(deadline: .now() + 0.5) { print(\"A\") }\n// A waits for B anyway — serial queue ensures B finishes before A\n\nInterview Answer:\nasyncAfter delays task submission, not task position in queue. Tasks submitted synchronously before asyncAfter fires will run first. Think of asyncAfter as 'submit to queue after N seconds', not 'run N seconds from now'.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 92,
+          "category": "actors",
+          "difficulty": "advanced",
+          "question": "How do you unit test an Actor?",
+          "answer": "Testing actors requires async test methods because accessing actor state requires await.\n\nCode:\nactor Counter {\n    private(set) var count = 0\n    func increment() { count += 1 }\n    func reset() { count = 0 }\n}\n\nfinal class CounterTests: XCTestCase {\n    func testIncrement() async {\n        let counter = Counter()\n        await counter.increment()\n        await counter.increment()\n        let count = await counter.count\n        XCTAssertEqual(count, 2)\n    }\n\n    func testReset() async {\n        let counter = Counter()\n        await counter.increment()\n        await counter.reset()\n        let count = await counter.count\n        XCTAssertEqual(count, 0)\n    }\n}\n\nTesting @MainActor:\n@MainActor\nfunc testMainActorViewModel() async {\n    let vm = ProfileViewModel()\n    await vm.loadUser()\n    XCTAssertEqual(vm.userName, \"Alice\")\n}\n\nTesting with mocks:\nprotocol APIServiceProtocol {\n    func fetchUser() async throws -> User\n}\nstruct MockAPIService: APIServiceProtocol {\n    func fetchUser() async throws -> User { User(name: \"Mock\") }\n}\n\nReal Project Example:\nTest that after calling loadProducts(), a ViewModel's products array contains the expected items.\n\nInterview Answer:\nTest actors with async test functions that await actor access. Mark test methods async and use await to access actor properties. For @MainActor types, mark the test method @MainActor. Inject dependencies via protocols for mockability.",
+          "color": "#FF924C"
+        },
+        {
+          "id": 93,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is the Observation framework (@Observable) and how does it relate to concurrency?",
+          "answer": "@Observable (iOS 17+, Swift 5.9) is a macro that replaces ObservableObject/@Published with a simpler, more performant observation mechanism.\n\nOld way (Combine):\nclass ViewModel: ObservableObject {\n    @Published var name = \"\"\n    @Published var products: [Product] = []\n}\n\nNew way (@Observable):\n@Observable\nclass ViewModel {\n    var name = \"\" // Automatically tracked\n    var products: [Product] = []\n\n    func load() async {\n        products = try? await service.fetch() ?? []\n    }\n}\n\nConcurrency Integration:\n- Works naturally with @MainActor\n- No need for explicit @Published\n- SwiftUI tracks only the specific properties a view accesses\n- Combine publishers not needed for basic bindings\n\n@Observable + @MainActor:\n@MainActor\n@Observable\nclass HomeViewModel {\n    var isLoading = false\n    var items: [Item] = []\n\n    func fetchItems() async {\n        isLoading = true\n        items = await service.getItems()\n        isLoading = false\n    }\n}\n\nReal Project Example:\nModernize ViewModels in iOS 17+ apps — remove all @Published annotations and ObservableObject conformance for cleaner, faster-compiling code.\n\nInterview Answer:\n@Observable macro generates observation tracking without @Published. It integrates cleanly with @MainActor and Swift Concurrency. SwiftUI views observe only accessed properties, improving performance over ObservableObject which triggers full view updates.",
+          "color": "#FFCA3A"
+        },
+        {
+          "id": 94,
+          "category": "gcd_advanced",
+          "difficulty": "advanced",
+          "question": "What is the difference between os_unfair_lock, NSLock, and pthread_mutex?",
+          "answer": "These are all mutual exclusion primitives but differ in performance, safety, and use cases.\n\nos_unfair_lock (fastest):\nimport os.lock\nvar lock = os_unfair_lock()\nos_unfair_lock_lock(&lock)\ndefer { os_unfair_lock_unlock(&lock) }\ncriticalSection()\n- Fastest lock on Apple platforms\n- NOT reentrant (same thread locking twice = crash)\n- Not fair (no guaranteed order for waiters)\n- Replaces deprecated OSSpinLock\n\nNSLock (safer, slower):\nlet lock = NSLock()\nlock.lock()\ndefer { lock.unlock() }\ncriticalSection()\n- Objective-C based\n- Fair (waiters served in order)\n- Not reentrant\n\npthread_mutex (cross-platform):\nvar mutex = pthread_mutex_t()\npthread_mutex_init(&mutex, nil)\npthread_mutex_lock(&mutex)\ncriticalSection()\npthread_mutex_unlock(&mutex)\n- POSIX standard\n- Cross-platform (Linux, macOS)\n- Configurable (recursive, error-checking)\n- More boilerplate\n\nReal Project Example:\nHigh-frequency lock in a tight loop → os_unfair_lock\nGeneral thread safety in framework code → NSLock\nCross-platform Swift (Linux server) → pthread_mutex\n\nInterview Answer:\nos_unfair_lock is the fastest on Apple platforms but not reentrant. NSLock is safer and Obj-C friendly. pthread_mutex is portable. In modern Swift, prefer actors for most cases; use these locks only for performance-critical legacy code.",
+          "color": "#8AC926"
+        },
+        {
+          "id": 95,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What happens when you access @Published from a background thread?",
+          "answer": "Accessing @Published properties from a background thread is a purple warning (runtime issue) in Xcode with the main thread checker enabled, and can cause UI bugs or crashes.\n\nProblematic code:\nclass ViewModel: ObservableObject {\n    @Published var items: [Item] = []\n\n    func load() {\n        DispatchQueue.global().async {\n            let data = self.fetchData()\n            self.items = data // ⚠️ Publishing from background thread!\n        }\n    }\n}\n\nFix 1 — Dispatch to main:\nDispatchQueue.global().async {\n    let data = fetchData()\n    DispatchQueue.main.async {\n        self.items = data // Safe\n    }\n}\n\nFix 2 — Mark ViewModel @MainActor:\n@MainActor\nclass ViewModel: ObservableObject {\n    @Published var items: [Item] = []\n\n    func load() async {\n        let data = await fetchData() // Background work inside\n        items = data // MainActor ensures this runs on main thread\n    }\n}\n\nFix 3 — Use receive(on: DispatchQueue.main) with Combine.\n\nReal Project Example:\nA common bug in production apps: items loads from an API and updates @Published from a completion handler that runs on a URLSession background thread.\n\nInterview Answer:\n@Published properties must be updated on the main thread because ObservableObject uses willChange which drives SwiftUI updates. Fix by using @MainActor on the ViewModel, dispatching updates to main, or using async/await with MainActor.",
+          "color": "#1982C4"
+        },
+        {
+          "id": 96,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "What is the difference between Task.yield() and await in Swift Concurrency?",
+          "answer": "await suspends a task waiting for an external result (async function, network call, etc.)\nTask.yield() voluntarily suspends to give other tasks a chance to run, even when there's no actual wait.\n\nawait:\nlet data = await fetchFromServer() // Waits for network\n// Resumes when network responds\n\nTask.yield():\nfor i in 0..<1_000_000 {\n    process(i)\n    if i % 1000 == 0 {\n        await Task.yield() // Yield periodically\n    }\n}\n\nWhy yield in loops?\nSwift Concurrency is cooperative. A CPU-bound loop with no await points blocks its thread (and potentially the cooperative thread pool). Periodically yielding allows:\n- Other tasks to run\n- Cancellation to be checked\n- UI to remain responsive\n\nReal Project Example:\nA large local data processing loop (sorting 100k records, parsing big JSON) should yield periodically to avoid starving the cooperative thread pool.\n\nAlso useful for:\n- Allowing animation frames between iterations\n- Checking Task.isCancelled in tight loops\n\nInterview Answer:\nawait suspends for a result. Task.yield() suspends voluntarily to share the thread. In CPU-bound async loops, yield periodically to maintain concurrency responsiveness and support cooperative cancellation.",
+          "color": "#6A4C93"
+        },
+        {
+          "id": 97,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Concurrent vs Serial with shared mutable state)",
+          "answer": "Code — Concurrent (UNSAFE):\nvar total = 0\nlet group = DispatchGroup()\nlet concurrent = DispatchQueue(label: \"q\", attributes: .concurrent)\n\nfor _ in 0..<10 {\n    group.enter()\n    concurrent.async {\n        total += 1 // Race condition!\n        group.leave()\n    }\n}\n\ngroup.wait()\nprint(total) // Unpredictable: 1-10, rarely 10\n\nCode — Serial (SAFE):\nvar total = 0\nlet group = DispatchGroup()\nlet serial = DispatchQueue(label: \"q\")\n\nfor _ in 0..<10 {\n    group.enter()\n    serial.async {\n        total += 1 // Safe — serialized\n        group.leave()\n    }\n}\n\ngroup.wait()\nprint(total) // Always 10\n\nCode — Actor (SAFE + Modern):\nactor Counter { var total = 0; func inc() { total += 1 } }\nlet c = Counter()\nawait withTaskGroup(of: Void.self) { g in\n    for _ in 0..<10 { g.addTask { await c.inc() } }\n}\nprint(await c.total) // Always 10\n\nInterview Answer:\nConcurrent access to mutable state without synchronization causes race conditions. Serial queues guarantee one-at-a-time access, producing correct results. Actors provide the same guarantee with compile-time enforcement and async integration.",
+          "color": "#FF595E"
+        },
+        {
+          "id": 98,
+          "category": "swift_concurrency",
+          "difficulty": "advanced",
+          "question": "How do you implement a timeout for an async operation?",
+          "answer": "Swift Concurrency doesn't have a built-in timeout operator, but you can implement one using Task.sleep racing against the actual work.\n\nPattern 1 — withThrowingTaskGroup race:\nfunc withTimeout<T>(seconds: Double, operation: @escaping () async throws -> T) async throws -> T {\n    try await withThrowingTaskGroup(of: T.self) { group in\n        group.addTask { try await operation() }\n        group.addTask {\n            try await Task.sleep(for: .seconds(seconds))\n            throw TimeoutError()\n        }\n        let result = try await group.next()!\n        group.cancelAll()\n        return result\n    }\n}\n\n// Usage:\nlet user = try await withTimeout(seconds: 10) {\n    try await fetchUser()\n}\n\nPattern 2 — Task with cancel:\nlet task = Task {\n    try await fetchData()\n}\nTry await Task.sleep(for: .seconds(10))\ntask.cancel()\n\nReal Project Example:\nWrap every API call with a 30-second timeout. If the server is unresponsive, the TimeoutError triggers a user-friendly error alert.\n\nInterview Answer:\nImplement async timeout by racing the operation against a sleep task in a ThrowingTaskGroup. Whichever finishes first cancels the other. This is the standard Swift Concurrency timeout pattern.",
+          "color": "#C77DFF"
+        },
+        {
+          "id": 99,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "What is the output? (Task priority inheritance)",
+          "answer": "Code:\nTask(priority: .low) {\n    print(\"Low priority task started\")\n    Task(priority: .high) {\n        print(\"High priority child\")\n    }\n    print(\"Low priority task body\")\n}\n\nOutput order is non-deterministic, but:\n\"Low priority task started\" — printed when low-priority task runs\n\"Low priority task body\" — continuation of low-priority task\n\"High priority child\" — when the high-priority child task runs\n\nKey Behaviors:\n1. The child Task(priority: .high) is an unstructured task — it's NOT a child of the parent in structured concurrency terms\n2. It does NOT inherit the parent's cancellation\n3. It runs at high priority regardless of parent's low priority\n4. The parent doesn't wait for the child to complete\n\nContrast with structured concurrency (async let):\nTask(priority: .low) {\n    async let child = highPriorityWork() // Structured child\n    // Parent WAITS for child, child inherits cancellation\n    await child\n}\n\nInterview Answer:\nTask { } inside another Task creates an unstructured child — it doesn't inherit cancellation, the parent doesn't await it, and its priority is independent. For structured parent-child relationships, use async let or TaskGroup.",
+          "color": "#48CAE4"
+        },
+        {
+          "id": 100,
+          "category": "tricky_questions",
+          "difficulty": "advanced",
+          "question": "Design a thread-safe network cache using Swift Concurrency best practices",
+          "answer": "This is a comprehensive design question combining actors, async/await, Sendable, and cancellation.\n\nFull Implementation:\nactor NetworkCache {\n    private var cache: [URL: (data: Data, timestamp: Date)] = [:]\n    private var inProgress: [URL: Task<Data, Error>] = [:]\n    private let ttl: TimeInterval = 300 // 5 minutes\n\n    func data(for url: URL) async throws -> Data {\n        // Return if cached and fresh\n        if let entry = cache[url], !isExpired(entry.timestamp) {\n            return entry.data\n        }\n        // Dedup in-flight requests\n        if let existing = inProgress[url] {\n            return try await existing.value\n        }\n        // Start new download\n        let task = Task<Data, Error> {\n            let (data, _) = try await URLSession.shared.data(from: url)\n            return data\n        }\n        inProgress[url] = task\n        do {\n            let data = try await task.value\n            cache[url] = (data: data, timestamp: Date())\n            inProgress[url] = nil\n            return data\n        } catch {\n            inProgress[url] = nil\n            throw error\n        }\n    }\n\n    func invalidate(url: URL) {\n        cache[url] = nil\n    }\n\n    func clearAll() {\n        cache.removeAll()\n        inProgress.values.forEach { $0.cancel() }\n        inProgress.removeAll()\n    }\n\n    private func isExpired(_ timestamp: Date) -> Bool {\n        Date().timeIntervalSince(timestamp) > ttl\n    }\n}\n\nFeatures:\n- Actor isolation prevents data races\n- In-flight deduplication prevents duplicate downloads\n- TTL-based cache expiration\n- Cancellation support in clearAll()\n- Actor reentrancy handled via inProgress task tracking\n\nInterview Answer:\nA production network cache combines actor isolation for thread safety, Task deduplication for efficiency, TTL for freshness, and proper reentrancy handling (re-check after await). This pattern is used in apps handling many concurrent image or data requests.",
+          "color": "#06D6A0"
+        }
+      ]
+    }
+  }
+}
